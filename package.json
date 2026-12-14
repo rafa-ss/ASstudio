@@ -17,7 +17,7 @@
     "lint": "npm run lint --prefix frontend",
     "start": "node backend/dist/server.js",
     "build:hostinger": "npm run install:all",
-    "install:deps": "npm install --prefix frontend && npm install --prefix backend"
+    "install:deps": "npm install --include=dev --prefix frontend && npm install --include=dev --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
