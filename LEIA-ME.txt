@@ -1,0 +1,9 @@
+AS STUDIO — PACOTE PARA NOVO REPOSITÓRIO
+
+Este pacote contém o código atualizado do projeto.
+
+Não contém .env, senhas, banco local, node_modules, caches,
+arquivos de build ou a fotografia original do cliente.
+
+Próximo passo: criar um repositório novo e vazio no GitHub.
+Não envie este ZIP sozinho; ele precisa ser extraído antes.

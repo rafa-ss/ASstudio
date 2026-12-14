@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+.DS_Store
+backend/prisma/*.db
+frontend/.vite/
+.local/
+database/.data/
+database/.local-credentials.txt
+uploads/
+
+.npm/
+.cache/

@@ -1,0 +1,98 @@
+import type { Request, Response } from "express";
+import { prisma } from "../lib/prisma";
+import { asyncHandler } from "../lib/async-handler";
+import { badRequest, notFound } from "../lib/http-error";
+import { getBusinessHours, getSettings } from "../services/settings.service";
+
+const EDITABLE_SETTINGS = new Set([
+  "business_name",
+  "business_tagline",
+  "whatsapp_number",
+  "instagram_url",
+  "phone",
+  "address",
+  "booking_instructions",
+  "booking_confirmation_mode",
+  "slot_interval_minutes",
+  "min_advance_minutes",
+  "max_advance_days",
+]);
+
+export const getSettingsAdmin = asyncHandler(async (_request: Request, response: Response) => {
+  const [settings, hours] = await Promise.all([getSettings(), getBusinessHours()]);
+  response.json({ settings, hours });
+});
+
+export const updateSettings = asyncHandler(async (request: Request, response: Response) => {
+  const input = request.body.settings as Record<string, string>;
+  const entries = Object.entries(input).filter(([key]) => EDITABLE_SETTINGS.has(key));
+  if (!entries.length) throw badRequest("Nenhuma configuração válida enviada.");
+
+  await prisma.$transaction(
+    entries.map(([key, value]) =>
+      prisma.businessSetting.upsert({
+        where: { key },
+        update: { value },
+        create: { key, value },
+      }),
+    ),
+  );
+
+  response.json({ settings: await getSettings() });
+});
+
+export const updateHours = asyncHandler(async (request: Request, response: Response) => {
+  const hours = request.body.hours as Array<{
+    weekday: number;
+    isOpen: boolean;
+    opensAt: string;
+    closesAt: string;
+    breakStart: string | null;
+    breakEnd: string | null;
+  }>;
+
+  for (const hour of hours) {
+    if (hour.opensAt >= hour.closesAt) {
+      throw badRequest(`Horário de abertura deve ser anterior ao fechamento (dia ${hour.weekday}).`);
+    }
+    if ((hour.breakStart && !hour.breakEnd) || (!hour.breakStart && hour.breakEnd)) {
+      throw badRequest("Informe início e fim da pausa.");
+    }
+  }
+
+  await prisma.$transaction(
+    hours.map((hour) =>
+      prisma.businessHour.upsert({
+        where: { weekday: hour.weekday },
+        update: hour,
+        create: hour,
+      }),
+    ),
+  );
+
+  response.json({ hours: await getBusinessHours() });
+});
+
+export const listBlockedPeriods = asyncHandler(async (_request: Request, response: Response) => {
+  const periods = await prisma.blockedPeriod.findMany({ orderBy: { startAt: "desc" } });
+  response.json({ periods });
+});
+
+export const createBlockedPeriod = asyncHandler(async (request: Request, response: Response) => {
+  const startAt = new Date(request.body.startAt);
+  const endAt = new Date(request.body.endAt);
+  if (endAt <= startAt) throw badRequest("O fim do bloqueio deve ser posterior ao início.");
+
+  const period = await prisma.blockedPeriod.create({
+    data: { startAt, endAt, reason: request.body.reason?.trim() || null },
+  });
+  response.status(201).json({ period });
+});
+
+export const deleteBlockedPeriod = asyncHandler(async (request: Request, response: Response) => {
+  const id = Number(request.params.id);
+  const period = await prisma.blockedPeriod.findUnique({ where: { id } });
+  if (!period) throw notFound("Bloqueio não encontrado.");
+  await prisma.blockedPeriod.delete({ where: { id } });
+  response.status(204).end();
+});
