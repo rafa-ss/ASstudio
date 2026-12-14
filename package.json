@@ -8,7 +8,7 @@
     "dev:frontend": "npm run dev --prefix frontend",
     "dev:backend": "npm run dev --prefix backend",
     "build": "npm run build --prefix frontend && npm run build --prefix backend",
-    "install:all": "npm install --prefix frontend && npm install --prefix backend",
+    "install:all": "npm run install:deps && npm run db:generate --prefix backend && npm run build && npm run db:deploy --prefix backend && npm run db:seed",
     "typecheck": "npm run typecheck --prefix frontend && npm run typecheck --prefix backend",
     "dev:db": "bash database/scripts/start-local.sh",
     "db:install": "bash database/scripts/install-local.sh",
@@ -16,7 +16,8 @@
     "db:seed": "npm run db:seed --prefix backend",
     "lint": "npm run lint --prefix frontend",
     "start": "node backend/dist/server.js",
-    "build:hostinger": "npm run install:all && npm run db:generate --prefix backend && npm run build && npm run db:deploy --prefix backend && npm run db:seed"
+    "build:hostinger": "npm run install:all",
+    "install:deps": "npm install --prefix frontend && npm install --prefix backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
