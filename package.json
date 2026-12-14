@@ -15,7 +15,8 @@
     "db:migrate": "npm run db:migrate --prefix backend",
     "db:seed": "npm run db:seed --prefix backend",
     "lint": "npm run lint --prefix frontend",
-    "start": "node backend/dist/server.js"
+    "start": "node backend/dist/server.js",
+    "build:hostinger": "npm run install:all && npm run db:generate --prefix backend && npm run build && npm run db:deploy --prefix backend && npm run db:seed"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
