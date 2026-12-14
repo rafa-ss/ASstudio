@@ -178,8 +178,8 @@ model BlogPost {
   content        String        @db.LongText
   coverImageUrl  String?       @map("cover_image_url") @db.VarChar(500)
   status         PostStatus    @default(DRAFT)
-  seoTitle       String?       @db.VarChar(180)
-  seoDescription String?       @db.VarChar(320)
+  seoTitle       String?       @map("seo_title") @db.VarChar(180)
+  seoDescription String?       @map("seo_description") @db.VarChar(320)
   publishedAt    DateTime?     @map("published_at") @db.DateTime(3)
   categoryId     Int?          @map("category_id")
   createdAt      DateTime      @default(now()) @map("created_at")
