@@ -235,7 +235,7 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
                 onClick={() => changeMode("contain")}
                 className={cn(
                   "border px-3 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe",
-                  mode === "contain" ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50",
+                  mode === "contain" ? "border-cream bg-cream text-onAccent" : "border-white/15 text-mist hover:border-cream/50",
                 )}
               >
                 Mostrar tudo
@@ -245,7 +245,7 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
                 onClick={() => changeMode("cover")}
                 className={cn(
                   "border px-3 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe",
-                  mode === "cover" ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50",
+                  mode === "cover" ? "border-cream bg-cream text-onAccent" : "border-white/15 text-mist hover:border-cream/50",
                 )}
               >
                 Cortar / Preencher

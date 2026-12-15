@@ -186,7 +186,7 @@ export function BookingPage() {
               ) : availableSlots.length ? (
                 <div className="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5">
                   {availableSlots.map((slot) => (
-                    <button key={slot.time} type="button" onClick={() => setTime(slot.time)} className={`border py-3 text-sm transition-colors ${time === slot.time ? "border-cream bg-cream text-ink" : "border-white/15 text-bone hover:border-cream/60"}`}>
+                    <button key={slot.time} type="button" onClick={() => setTime(slot.time)} className={`border py-3 text-sm transition-colors ${time === slot.time ? "border-cream bg-cream text-onAccent" : "border-white/15 text-bone hover:border-cream/60"}`}>
                       {slot.time}
                     </button>
                   ))}

@@ -5,24 +5,25 @@ export default {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#090909",
-          950: "#050505",
-          900: "#0D0D0D",
-          800: "#141414",
-          700: "#1C1C1C",
-          600: "#262626",
+          DEFAULT: "rgb(var(--theme-ink) / <alpha-value>)",
+          950: "rgb(var(--theme-ink-950) / <alpha-value>)",
+          900: "rgb(var(--theme-ink-900) / <alpha-value>)",
+          800: "rgb(var(--theme-ink-800) / <alpha-value>)",
+          700: "rgb(var(--theme-ink-700) / <alpha-value>)",
+          600: "rgb(var(--theme-ink-600) / <alpha-value>)",
         },
         cream: {
-          DEFAULT: "#D4BEA2",
-          light: "#EDE0CC",
-          dark: "#958068",
+          DEFAULT: "rgb(var(--theme-cream) / <alpha-value>)",
+          light: "rgb(var(--theme-cream-light) / <alpha-value>)",
+          dark: "rgb(var(--theme-cream-dark) / <alpha-value>)",
         },
-        bone: "#F7F1E7",
-        mist: "#B6AA9B",
+        bone: "rgb(var(--theme-bone) / <alpha-value>)",
+        mist: "rgb(var(--theme-mist) / <alpha-value>)",
+        onAccent: "rgb(var(--theme-on-accent) / <alpha-value>)",
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', "Georgia", "'Times New Roman'", "serif"],
-        sans: ['"Inter"', "'Helvetica Neue'", "Arial", "system-ui", "sans-serif"],
+        display: ["var(--theme-font-display)"],
+        sans: ["var(--theme-font-body)"],
       },
       letterSpacing: {
         luxe: "0.28em",

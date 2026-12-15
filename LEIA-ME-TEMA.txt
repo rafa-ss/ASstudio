@@ -1,0 +1,11 @@
+TEMA E CORES — AS STUDIO
+
+1. Extraia este ZIP na raiz do projeto e substitua os arquivos.
+2. Envie as alterações para o GitHub e publique.
+
+Não há migration nova.
+
+No painel: Configurações > Tema e cores.
+Escolha um preset ou ajuste cores e fonte. A pré-visualização aparece antes de salvar.
+Clique em Salvar tema para publicar.
+Para voltar ao visual original: Restaurar padrão e depois Salvar tema.

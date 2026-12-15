@@ -4,6 +4,20 @@
 
 :root {
   color-scheme: dark;
+  --theme-ink: 9 9 9;
+  --theme-ink-950: 5 5 5;
+  --theme-ink-900: 13 13 13;
+  --theme-ink-800: 20 20 20;
+  --theme-ink-700: 28 28 28;
+  --theme-ink-600: 38 38 38;
+  --theme-bone: 247 241 231;
+  --theme-mist: 182 170 155;
+  --theme-cream: 212 190 162;
+  --theme-cream-light: 237 224 204;
+  --theme-cream-dark: 149 128 104;
+  --theme-on-accent: 9 9 9;
+  --theme-font-display: "Cormorant Garamond", Georgia, serif;
+  --theme-font-body: Inter, "Helvetica Neue", Arial, sans-serif;
   --cream: #d4bea2;
   --ink: #0a0a0a;
 }
@@ -20,23 +34,23 @@ body {
 }
 
 ::selection {
-  background: rgba(212, 190, 162, 0.28);
-  color: #fff;
+  background: rgb(var(--theme-cream) / 0.35);
+  color: rgb(var(--theme-bone));
 }
 
 ::-webkit-scrollbar {
   width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0a0a0a;
+  background: var(--ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2b2b2b;
-  border: 2px solid #0a0a0a;
+  background: rgb(var(--theme-ink-600));
+  border: 2px solid var(--ink);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #d4bea2;
+  background: rgb(var(--theme-cream));
 }
 
 :focus-visible {
@@ -49,14 +63,14 @@ body {
 }
 
 .cream-text {
-  background: linear-gradient(115deg, #958068 0%, #ede0cc 42%, #d4bea2 70%, #f7efe0 100%);
+  background: linear-gradient(115deg, rgb(var(--theme-cream-dark)) 0%, rgb(var(--theme-cream-light)) 42%, rgb(var(--theme-cream)) 70%, rgb(var(--theme-bone)) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .hairline {
-  background: linear-gradient(90deg, transparent, rgba(212, 190, 162, 0.45), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--theme-cream) / 0.45), transparent);
 }
 
 .noise::after {

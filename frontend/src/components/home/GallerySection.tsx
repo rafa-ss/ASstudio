@@ -114,7 +114,7 @@ export function GallerySection() {
                 className={cn(
                   "border px-5 py-2.5 text-[0.64rem] font-semibold uppercase tracking-luxe transition-all duration-300",
                   filter === item.id
-                    ? "border-cream bg-cream text-ink"
+                    ? "border-cream bg-cream text-onAccent"
                     : "border-white/15 text-mist hover:border-cream/50 hover:text-bone",
                 )}
               >

@@ -7,6 +7,7 @@ import { useToast } from "../../components/admin/Toast";
 import { formatDateTime } from "../../lib/format";
 import { refreshPublicSettings } from "../../hooks/usePublicSettings";
 import { BrandGallerySettings } from "../../components/admin/BrandGallerySettings";
+import { ThemeSettings } from "../../components/admin/ThemeSettings";
 
 interface BlockedPeriod {
   id: number;
@@ -109,6 +110,13 @@ export function SettingsPage() {
       </div>
 
       <BrandGallerySettings settings={settings} onSettingsChange={setSettings} />
+
+      <ThemeSettings
+        settings={settings}
+        onSettingsChange={setSettings}
+        onSave={saveSettings}
+        saving={saving}
+      />
 
       <section className="border border-white/[0.08] bg-ink-900 p-6">
         <h2 className="font-display text-2xl text-bone">Informações e agendamento</h2>

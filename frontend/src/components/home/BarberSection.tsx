@@ -39,7 +39,7 @@ export function BarberSection() {
               return (
                 <div key={pillar.title} className="group flex gap-5">
                   <div className="flex flex-col items-center">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center border border-cream/35 text-cream transition-colors duration-500 group-hover:bg-cream group-hover:text-ink">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center border border-cream/35 text-cream transition-colors duration-500 group-hover:bg-cream group-hover:text-onAccent">
                       <Icon className="h-5 w-5" strokeWidth={1.5} />
                     </span>
                     {index < pillars.length - 1 && <span className="mt-3 h-full w-px bg-white/10" />}

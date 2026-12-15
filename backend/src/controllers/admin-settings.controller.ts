@@ -18,7 +18,31 @@ const EDITABLE_SETTINGS = new Set([
   "min_advance_minutes",
   "max_advance_days",
   "logo_url",
+  "theme_preset",
+  "theme_background",
+  "theme_surface",
+  "theme_text",
+  "theme_muted",
+  "theme_accent",
+  "theme_font_style",
 ]);
+
+const THEME_COLOR_KEYS = new Set([
+  "theme_background",
+  "theme_surface",
+  "theme_text",
+  "theme_muted",
+  "theme_accent",
+]);
+const THEME_PRESETS = new Set(["as-studio", "graphite", "wine", "light", "custom"]);
+const THEME_FONTS = new Set(["classic", "modern", "editorial", "soft", "system"]);
+
+function isValidThemeEntry(key: string, value: string) {
+  if (THEME_COLOR_KEYS.has(key)) return /^#[0-9a-fA-F]{6}$/.test(value);
+  if (key === "theme_preset") return THEME_PRESETS.has(value);
+  if (key === "theme_font_style") return THEME_FONTS.has(value);
+  return true;
+}
 
 function isSafeImageUrl(value: string) {
   return value === "" || value.startsWith("/uploads/") || value.startsWith("/images/") || value.startsWith("https://");
@@ -35,6 +59,9 @@ export const updateSettings = asyncHandler(async (request: Request, response: Re
   if (!entries.length) throw badRequest("Nenhuma configuração válida enviada.");
   if (entries.some(([key, value]) => key === "logo_url" && !isSafeImageUrl(value))) {
     throw badRequest("A logo deve ser um upload do painel ou uma URL HTTPS válida.");
+  }
+  if (entries.some(([key, value]) => !isValidThemeEntry(key, value))) {
+    throw badRequest("Revise as cores, o preset e a fonte do tema.");
   }
 
   const previousLogo = await prisma.businessSetting.findUnique({ where: { key: "logo_url" } });

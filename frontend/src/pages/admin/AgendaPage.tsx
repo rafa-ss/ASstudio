@@ -194,7 +194,7 @@ export function AgendaPage() {
       <div className="flex flex-col gap-4 border border-white/[0.08] bg-ink-900 p-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           {( ["day", "week", "month"] as View[] ).map((item) => (
-            <button key={item} type="button" onClick={() => setView(item)} className={cn("border px-4 py-2 text-[0.62rem] font-semibold uppercase tracking-luxe transition-colors", view === item ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50 hover:text-bone")}>
+            <button key={item} type="button" onClick={() => setView(item)} className={cn("border px-4 py-2 text-[0.62rem] font-semibold uppercase tracking-luxe transition-colors", view === item ? "border-cream bg-cream text-onAccent" : "border-white/15 text-mist hover:border-cream/50 hover:text-bone")}>
               {item === "day" ? "Dia" : item === "week" ? "Semana" : "Mês"}
             </button>
           ))}

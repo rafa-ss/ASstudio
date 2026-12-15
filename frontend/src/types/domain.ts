@@ -63,6 +63,16 @@ export interface BusinessHour {
   breakEnd: string | null;
 }
 
+export interface PublicThemeSettings {
+  preset: string;
+  background: string;
+  surface: string;
+  text: string;
+  muted: string;
+  accent: string;
+  fontStyle: string;
+}
+
 export interface PublicSettings {
   name: string;
   tagline: string;
@@ -74,6 +84,7 @@ export interface PublicSettings {
   bookingInstructions: string;
   confirmationMode: string;
   logoUrl: string;
+  theme?: PublicThemeSettings;
 }
 
 export interface AgendaSlot {

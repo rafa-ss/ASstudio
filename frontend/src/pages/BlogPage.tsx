@@ -38,9 +38,9 @@ export function BlogPage() {
         </div>
 
         <div className="mt-10 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setCategory("")} className={`border px-5 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe ${!category ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50"}`}>Todos</button>
+          <button type="button" onClick={() => setCategory("")} className={`border px-5 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe ${!category ? "border-cream bg-cream text-onAccent" : "border-white/15 text-mist hover:border-cream/50"}`}>Todos</button>
           {categories.map((item) => (
-            <button key={item.id} type="button" onClick={() => setCategory(item.slug)} className={`border px-5 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe ${category === item.slug ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50"}`}>
+            <button key={item.id} type="button" onClick={() => setCategory(item.slug)} className={`border px-5 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe ${category === item.slug ? "border-cream bg-cream text-onAccent" : "border-white/15 text-mist hover:border-cream/50"}`}>
               {item.name}
             </button>
           ))}
