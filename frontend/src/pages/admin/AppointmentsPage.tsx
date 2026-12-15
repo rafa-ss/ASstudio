@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Search, Trash2 } from "lucide-react";
 import { apiGet, apiRequest } from "../../services/api";
 import type { Appointment, AppointmentStatus } from "../../types/domain";
-import { AppointmentBadge, PaymentBadge } from "../../components/admin/StatusBadge";
+import { AppointmentBadge } from "../../components/admin/StatusBadge";
 import { AppointmentDetailsModal } from "../../components/admin/AppointmentDetailsModal";
 import { formatDate, formatPhone, formatTime, todayISO } from "../../lib/format";
 import { useAdminRealtime } from "../../hooks/useAdminRealtime";
@@ -64,7 +64,7 @@ export function AppointmentsPage() {
         <div>
           <p className="text-[0.62rem] font-semibold uppercase tracking-luxe text-cream">Gestão</p>
           <h1 className="mt-2 font-display text-4xl text-bone">Agendamentos</h1>
-          <p className="mt-2 text-sm text-mist">Confirme, remarque, conclua e registre pagamentos presenciais.</p>
+          <p className="mt-2 text-sm text-mist">Confirme, conclua e acompanhe os atendimentos.</p>
         </div>
         <button
           type="button"
@@ -105,7 +105,6 @@ export function AppointmentsPage() {
               <th className="px-5 py-4 font-medium">Cliente</th>
               <th className="px-5 py-4 font-medium">Serviço</th>
               <th className="px-5 py-4 font-medium">Status</th>
-              <th className="px-5 py-4 font-medium">Pagamento</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-white/[0.06]">
@@ -121,12 +120,11 @@ export function AppointmentsPage() {
                 </td>
                 <td className="px-5 py-4 text-sm text-mist">{appointment.service.name}</td>
                 <td className="px-5 py-4"><AppointmentBadge status={appointment.status} /></td>
-                <td className="px-5 py-4"><PaymentBadge status={appointment.paymentStatus} /></td>
               </tr>
             ))}
             {!appointments.length && !loading && (
               <tr>
-                <td colSpan={5} className="px-5 py-12 text-center text-sm text-mist">
+                <td colSpan={4} className="px-5 py-12 text-center text-sm text-mist">
                   <Search className="mx-auto mb-3 h-5 w-5 text-cream/60" /> Nenhum agendamento no período.
                 </td>
               </tr>

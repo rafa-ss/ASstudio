@@ -1,0 +1,36 @@
+CONFIRMAÇÃO POR WHATSAPP + CONCLUSÃO AUTOMÁTICA
+
+COMO PUBLICAR
+1. Extraia este ZIP na raiz do projeto e substitua os arquivos.
+2. Envie as alterações para o GitHub e publique o site.
+3. A migration do intervalo de 30 minutos também está incluída, caso o pacote anterior ainda não tenha sido publicado.
+
+COMO FICA O DETALHE DO AGENDAMENTO
+- Enquanto estiver pendente, o botão é "Confirmar e abrir WhatsApp".
+  Ao clicar, o sistema confirma o agendamento e abre a conversa do WhatsApp do cliente com a mensagem pronta.
+  Basta pressionar "Enviar" no WhatsApp. O envio não é automático.
+- Depois da confirmação, esse botão passa a ser "Concluir".
+- Enquanto o atendimento estiver pendente ou confirmado, aparecem somente:
+  Confirmar/Concluir, Não compareceu e Cancelar.
+- Os botões e a coluna de pagamento foram removidos. O total do dashboard passa a somar os serviços concluídos.
+- A área de remarcar e o botão avulso de WhatsApp foram retirados do detalhe para manter somente as ações solicitadas.
+
+CONCLUSÃO AUTOMÁTICA
+- Quando o horário final do atendimento passa, os agendamentos pendentes ou confirmados são marcados como Concluídos.
+- A verificação acontece ao consultar a agenda e também automaticamente a cada 30 segundos.
+- Cancelado e Não compareceu não são sobrescritos.
+- Depois da conclusão automática, o ADM ainda pode clicar em Não compareceu ou Cancelar para corrigir o registro.
+
+TELEFONE DO WHATSAPP
+- O link usa o telefone cadastrado no agendamento do cliente, não o telefone da barbearia.
+- Números brasileiros com DDD e sem o DDI recebem o prefixo 55 automaticamente.
+- O WhatsApp do cliente precisa estar correto para a conversa abrir.
+
+LIMPEZA DA AGENDA
+- O botão Agendamentos > Limpar agendamentos continua incluído, com duas confirmações.
+- A limpeza apaga agendamentos e históricos, mas mantém clientes e serviços.
+
+TESTES REALIZADOS
+- Typecheck do backend e do frontend.
+- Build do frontend e do backend.
+- Teste com registro temporário: atendimento encerrado foi concluído, a falta foi preservada e o histórico automático foi criado; os registros de teste foram apagados.

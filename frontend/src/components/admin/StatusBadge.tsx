@@ -1,4 +1,4 @@
-import type { AppointmentStatus, PaymentStatus } from "../../types/domain";
+import type { AppointmentStatus } from "../../types/domain";
 import { cn } from "../../lib/cn";
 
 const appointmentLabels: Record<AppointmentStatus, { label: string; className: string }> = {
@@ -12,12 +12,4 @@ const appointmentLabels: Record<AppointmentStatus, { label: string; className: s
 export function AppointmentBadge({ status }: { status: AppointmentStatus }) {
   const config = appointmentLabels[status];
   return <span className={cn("inline-flex border px-2.5 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.14em]", config.className)}>{config.label}</span>;
-}
-
-export function PaymentBadge({ status }: { status: PaymentStatus }) {
-  return (
-    <span className={cn("inline-flex border px-2.5 py-1 text-[0.58rem] font-semibold uppercase tracking-[0.14em]", status === "PAID" ? "border-emerald-300/40 bg-emerald-300/10 text-emerald-200" : "border-white/15 bg-white/[0.04] text-mist")}>
-      {status === "PAID" ? "Pago" : "Pagamento pendente"}
-    </span>
-  );
 }

@@ -56,10 +56,6 @@ export const statusSchema = z.object({
   reason: z.string().max(500).optional(),
 });
 
-export const paymentSchema = z.object({
-  paymentStatus: z.enum(["PENDING", "PAID"]),
-});
-
 export const rescheduleSchema = z.object({
   date: dateSchema,
   time: timeSchema,

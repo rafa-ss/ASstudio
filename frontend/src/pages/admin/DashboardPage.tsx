@@ -120,9 +120,9 @@ export function DashboardPage() {
           icon: CheckCircle2,
         },
         {
-          label: "Recebido",
+          label: "Total dos serviços",
           value: formatMoney(data.stats.revenueCents),
-          hint: "Serviços concluídos e pagos",
+          hint: "Soma dos atendimentos concluídos",
           icon: CircleDollarSign,
         },
       ]

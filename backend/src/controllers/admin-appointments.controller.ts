@@ -1,16 +1,25 @@
 import type { Request, Response } from "express";
-import { AppointmentStatus, PaymentStatus } from "@prisma/client";
+import { AppointmentStatus } from "@prisma/client";
 import { DateTime } from "luxon";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/async-handler";
 import { badRequest, conflict, notFound } from "../lib/http-error";
 import { buildAgenda, createAppointment, rescheduleAppointment } from "../services/scheduling.service";
 import { getSettings } from "../services/settings.service";
+import { completeElapsedAppointments } from "../services/appointment-status.service";
 import { emitAdmin } from "../realtime";
 
 function localDateOrToday(value: unknown, zone: string) {
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   return DateTime.utc().setZone(zone).toISODate()!;
+}
+
+function customerWhatsAppNumber(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) return digits;
+  if (digits.length === 10 || digits.length === 11) return `55${digits}`;
+  return digits;
 }
 
 function dayRange(date: string, zone: string) {
@@ -23,6 +32,7 @@ function dayRange(date: string, zone: string) {
 }
 
 export const getDashboard = asyncHandler(async (request: Request, response: Response) => {
+  await completeElapsedAppointments();
   const settings = await getSettings();
   const zone = settings.timezone || "America/Belem";
   const date = localDateOrToday(request.query.date, zone);
@@ -48,8 +58,7 @@ export const getDashboard = asyncHandler(async (request: Request, response: Resp
   ]);
 
   const completed = todayAppointments.filter((item) => item.status === "COMPLETED");
-  const paidCompleted = completed.filter((item) => item.paymentStatus === "PAID");
-  const revenueCents = paidCompleted.reduce((total, item) => total + item.service.priceCents, 0);
+  const revenueCents = completed.reduce((total, item) => total + item.service.priceCents, 0);
 
   response.json({
     date,
@@ -69,6 +78,7 @@ export const getDashboard = asyncHandler(async (request: Request, response: Resp
 });
 
 export const getAgenda = asyncHandler(async (request: Request, response: Response) => {
+  await completeElapsedAppointments();
   const settings = await getSettings();
   const zone = settings.timezone || "America/Belem";
   const date = localDateOrToday(request.query.date, zone);
@@ -81,6 +91,7 @@ export const getAgenda = asyncHandler(async (request: Request, response: Respons
 });
 
 export const listAppointments = asyncHandler(async (request: Request, response: Response) => {
+  await completeElapsedAppointments();
   const settings = await getSettings();
   const zone = settings.timezone || "America/Belem";
   const today = DateTime.utc().setZone(zone);
@@ -113,6 +124,7 @@ export const deleteAllAppointments = asyncHandler(async (_request: Request, resp
 });
 
 export const getAppointment = asyncHandler(async (request: Request, response: Response) => {
+  await completeElapsedAppointments();
   const appointment = await prisma.appointment.findUnique({
     where: { id: Number(request.params.id) },
     include: {
@@ -132,10 +144,12 @@ export const createAdminAppointment = asyncHandler(async (request: Request, resp
 });
 
 const allowedTransitions: Record<AppointmentStatus, AppointmentStatus[]> = {
-  PENDING: ["CONFIRMED", "CANCELLED"],
+  PENDING: ["CONFIRMED", "CANCELLED", "NO_SHOW"],
   CONFIRMED: ["COMPLETED", "CANCELLED", "NO_SHOW"],
   CANCELLED: [],
-  COMPLETED: [],
+  // A conclusão automática pode ser corrigida quando o cliente não compareceu
+  // ou quando o atendimento precisa ser cancelado pelo ADM.
+  COMPLETED: ["CANCELLED", "NO_SHOW"],
   NO_SHOW: [],
 };
 
@@ -156,7 +170,12 @@ export const updateAppointmentStatus = asyncHandler(async (request: Request, res
       status: nextStatus,
       confirmedAt: nextStatus === "CONFIRMED" ? now : undefined,
       cancelledAt: nextStatus === "CANCELLED" ? now : undefined,
-      completedAt: nextStatus === "COMPLETED" ? now : undefined,
+      completedAt:
+        nextStatus === "COMPLETED"
+          ? now
+          : nextStatus === "CANCELLED" || nextStatus === "NO_SHOW"
+            ? null
+            : undefined,
       events: {
         create: {
           type: nextStatus,
@@ -172,30 +191,6 @@ export const updateAppointmentStatus = asyncHandler(async (request: Request, res
   response.json({ appointment });
 });
 
-export const updatePayment = asyncHandler(async (request: Request, response: Response) => {
-  const id = Number(request.params.id);
-  const paymentStatus = request.body.paymentStatus as PaymentStatus;
-  const current = await prisma.appointment.findUnique({ where: { id } });
-  if (!current) throw notFound("Agendamento não encontrado.");
-
-  const appointment = await prisma.appointment.update({
-    where: { id },
-    data: {
-      paymentStatus,
-      events: {
-        create: {
-          type: "PAYMENT",
-          message: paymentStatus === "PAID" ? "Pagamento presencial registrado." : "Pagamento marcado como pendente.",
-        },
-      },
-    },
-    include: { customer: true, service: true },
-  });
-
-  emitAdmin("appointment:updated", { id, paymentStatus });
-  response.json({ appointment });
-});
-
 export const reschedule = asyncHandler(async (request: Request, response: Response) => {
   const appointment = await rescheduleAppointment(Number(request.params.id), request.body.date, request.body.time);
   emitAdmin("appointment:updated", { id: appointment.id, status: appointment.status });
@@ -203,6 +198,7 @@ export const reschedule = asyncHandler(async (request: Request, response: Respon
 });
 
 export const getWhatsAppConfirmation = asyncHandler(async (request: Request, response: Response) => {
+  await completeElapsedAppointments();
   const appointment = await prisma.appointment.findUnique({
     where: { id: Number(request.params.id) },
     include: { customer: true, service: true },
@@ -219,13 +215,14 @@ export const getWhatsAppConfirmation = asyncHandler(async (request: Request, res
     `Data: ${start.toFormat("dd/MM/yyyy")}`,
     `Horário: ${start.toFormat("HH:mm")}`,
     `Serviço: ${appointment.service.name}`,
+    `Código: ${appointment.code}`,
     settings.address ? `Endereço: ${settings.address}` : "",
     settings.booking_instructions || "",
   ]
     .filter(Boolean)
     .join("\n");
 
-  const number = (settings.whatsapp_number || "").replace(/\D/g, "");
+  const number = customerWhatsAppNumber(appointment.customer.phone);
   response.json({
     configured: Boolean(number),
     message,

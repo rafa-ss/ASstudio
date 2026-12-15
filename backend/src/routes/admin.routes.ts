@@ -25,7 +25,6 @@ import {
   listAppointments,
   reschedule,
   updateAppointmentStatus,
-  updatePayment,
 } from "../controllers/admin-appointments.controller";
 import {
   createBlockedPeriod,
@@ -60,7 +59,6 @@ import {
   hoursSchema,
   idParamSchema,
   loginSchema,
-  paymentSchema,
   postSchema,
   publicAppointmentSchema,
   rescheduleSchema,
@@ -109,11 +107,6 @@ adminRoutes.patch(
   "/appointments/:id/status",
   validate({ params: idParamSchema, body: statusSchema }),
   updateAppointmentStatus,
-);
-adminRoutes.patch(
-  "/appointments/:id/payment",
-  validate({ params: idParamSchema, body: paymentSchema }),
-  updatePayment,
 );
 adminRoutes.patch(
   "/appointments/:id/reschedule",
