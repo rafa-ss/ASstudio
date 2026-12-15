@@ -199,9 +199,9 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
         </div>
 
         <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center">
-          <div className="grid h-24 w-44 shrink-0 place-items-center border border-white/10 bg-ink p-3">
+          <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden border border-white/10 bg-ink p-2">
             {settings.logo_url ? (
-              <img src={settings.logo_url} alt="Pré-visualização da logo" className="max-h-full max-w-full object-contain" />
+              <img src={settings.logo_url} alt="Pré-visualização da logo" className="block h-full w-full object-contain" />
             ) : (
               <span className="text-xs text-mist">Logo padrão</span>
             )}

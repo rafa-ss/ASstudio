@@ -70,7 +70,7 @@ export function AdminLayout() {
       <div className={cn("fixed inset-0 z-50 bg-ink/95 transition-opacity lg:hidden", open ? "visible opacity-100" : "invisible opacity-0")}>
         <div className="flex h-full w-72 flex-col border-r border-white/10 bg-ink-900">
           <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-5">
-            <Logo compact />
+            <Logo />
             <button type="button" onClick={() => setOpen(false)} aria-label="Fechar menu" className="grid h-9 w-9 place-items-center border border-white/15 text-bone">
               <X className="h-4 w-4" />
             </button>

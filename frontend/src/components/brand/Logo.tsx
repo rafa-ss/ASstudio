@@ -16,24 +16,18 @@ export function Logo({ className, compact = false }: LogoProps) {
   return (
     <Link to="/" className={cn("group inline-flex items-center gap-3", className)} aria-label={`${name} — página inicial`}>
       {logoUrl ? (
-        <img
-          src={logoUrl}
-          alt={name}
-          className="h-11 w-11 object-contain"
-        />
+        <img src={logoUrl} alt={name} className="block h-11 w-11 shrink-0 object-contain" />
       ) : (
-        <>
-          <span className="relative grid h-11 w-11 shrink-0 place-items-center border border-cream/60 transition-colors duration-500 group-hover:border-cream">
-            <span className="absolute inset-[3px] border border-cream/20" />
-            <span className="font-display text-xl leading-none tracking-tight text-cream-light">AS</span>
-          </span>
-          {!compact && (
-            <span className="flex flex-col">
-              <span className="font-display text-xl leading-none tracking-wide text-bone">{name}</span>
-              <span className="mt-1 text-[0.55rem] font-medium uppercase tracking-luxe text-cream/90">{tagline}</span>
-            </span>
-          )}
-        </>
+        <span className="relative grid h-11 w-11 shrink-0 place-items-center border border-cream/60 transition-colors duration-500 group-hover:border-cream">
+          <span className="absolute inset-[3px] border border-cream/20" />
+          <span className="font-display text-xl leading-none tracking-tight text-cream-light">AS</span>
+        </span>
+      )}
+      {!compact && (
+        <span className="flex min-w-0 flex-col justify-center">
+          <span className="font-display text-xl leading-none tracking-wide text-bone">{name}</span>
+          <span className="mt-1 text-[0.55rem] font-medium uppercase leading-none tracking-luxe text-cream/90">{tagline}</span>
+        </span>
       )}
     </Link>
   );
