@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ImagePlus, Images, Save, Trash2, Upload } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ImagePlus, Images, Save, Trash2 } from "lucide-react";
 import { apiGet, apiRequest, apiUpload } from "../../services/api";
 import { refreshPublicSettings } from "../../hooks/usePublicSettings";
 import { Button } from "../ui/Button";
 import { useToast } from "./Toast";
+import { LogoEditor } from "./LogoEditor";
 
 interface GalleryImage {
   id: number;
@@ -38,7 +39,7 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
   const { notify } = useToast();
   const logoInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
-  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [editorFile, setEditorFile] = useState<File | null>(null);
   const [savingLogo, setSavingLogo] = useState(false);
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [loadingGallery, setLoadingGallery] = useState(true);
@@ -50,13 +51,6 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
     category: "cortes",
     file: null,
   });
-
-  const selectedLogoPreview = useMemo(() => (logoFile ? URL.createObjectURL(logoFile) : ""), [logoFile]);
-  useEffect(() => {
-    return () => {
-      if (selectedLogoPreview) URL.revokeObjectURL(selectedLogoPreview);
-    };
-  }, [selectedLogoPreview]);
 
   const loadGallery = useCallback(async () => {
     const data = await apiGet<{ images: GalleryImage[] }>("/admin/gallery");
@@ -75,27 +69,33 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
     await refreshPublicSettings().catch(() => undefined);
   }
 
-  async function uploadLogo() {
-    if (!logoFile) return;
-    const validation = validImage(logoFile);
+  function selectLogo(file: File) {
+    const validation = validImage(file);
     if (validation) {
       notify(validation, "error");
       return;
     }
+    setEditorFile(file);
+  }
+
+  async function uploadLogo(file: File) {
     setSavingLogo(true);
     try {
       const form = new FormData();
-      form.append("image", logoFile);
+      form.append("image", file);
       const { url } = await apiUpload<{ url: string }>("/admin/uploads/image", form);
       await saveSettings({ ...settings, logo_url: url });
-      setLogoFile(null);
-      if (logoInput.current) logoInput.current.value = "";
-      notify("Logo atualizada.");
+      notify("Logo atualizada e padronizada.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao enviar a logo.", "error");
     } finally {
       setSavingLogo(false);
     }
+  }
+
+  function applyEditedLogo(file: File) {
+    setEditorFile(null);
+    void uploadLogo(file);
   }
 
   async function removeLogo() {
@@ -194,14 +194,14 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
           <ImagePlus className="mt-1 h-5 w-5 text-cream" strokeWidth={1.6} />
           <div>
             <h2 className="font-display text-2xl text-bone">Logo do site</h2>
-            <p className="mt-2 text-sm text-mist">Envie uma imagem JPG, PNG ou WebP de até 5 MB. Ela aparece no cabeçalho, rodapé e login.</p>
+            <p className="mt-2 text-sm text-mist">Envie uma imagem JPG, PNG ou WebP de até 5 MB. O editor padroniza a logo em 480×160 px para o cabeçalho, rodapé e login.</p>
           </div>
         </div>
 
         <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="grid h-24 w-44 shrink-0 place-items-center border border-white/10 bg-ink p-3">
-            {selectedLogoPreview || settings.logo_url ? (
-              <img src={selectedLogoPreview || settings.logo_url} alt="Pré-visualização da logo" className="max-h-full max-w-full object-contain" />
+            {settings.logo_url ? (
+              <img src={settings.logo_url} alt="Pré-visualização da logo" className="max-h-full max-w-full object-contain" />
             ) : (
               <span className="text-xs text-mist">Logo padrão</span>
             )}
@@ -211,13 +211,16 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
               ref={logoInput}
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              onChange={(event) => setLogoFile(event.target.files?.[0] ?? null)}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) selectLogo(file);
+                event.target.value = "";
+              }}
               className="block w-full text-sm text-mist file:mr-4 file:border file:border-white/15 file:bg-ink file:px-4 file:py-2.5 file:text-xs file:font-semibold file:uppercase file:tracking-luxe file:text-bone hover:file:border-cream/50"
             />
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Button disabled={!logoFile || savingLogo} onClick={uploadLogo}>
-                <Upload className="h-4 w-4" /> {savingLogo ? "Enviando..." : "Enviar e salvar logo"}
-              </Button>
+            <p className="mt-3 text-xs text-mist">Ao escolher o arquivo, o editor abrirá para ajustar o enquadramento.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {savingLogo && <span className="text-sm text-cream">Salvando logo...</span>}
               {settings.logo_url && (
                 <Button variant="outline" disabled={savingLogo} onClick={removeLogo}>
                   <Trash2 className="h-4 w-4" /> Remover logo
@@ -311,6 +314,10 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
           ))}
         </div>
       </section>
+
+      {editorFile && (
+        <LogoEditor file={editorFile} onCancel={() => setEditorFile(null)} onConfirm={applyEditedLogo} />
+      )}
     </div>
   );
 }

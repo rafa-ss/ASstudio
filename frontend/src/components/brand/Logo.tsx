@@ -19,7 +19,7 @@ export function Logo({ className, compact = false }: LogoProps) {
         <img
           src={logoUrl}
           alt={name}
-          className={cn("object-contain", compact ? "h-11 w-11" : "h-11 w-auto max-w-[190px]")}
+          className="h-11 w-[132px] object-contain"
         />
       ) : (
         <>
