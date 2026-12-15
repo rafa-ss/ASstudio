@@ -1,16 +1,28 @@
 import { useEffect } from "react";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, useLocation } from "react-router-dom";
 import { AppRoutes } from "./routes/AppRoutes";
+import { useAuth } from "./contexts/AuthContext";
 import { usePublicSettings } from "./hooks/usePublicSettings";
-import { applyTheme, themeFromSettings } from "./theme/theme";
+import { applyTheme, readCachedTheme, themeFromSettings } from "./theme/theme";
 
-function ThemeFromPublicSettings() {
-  const data = usePublicSettings();
+function ThemeController() {
+  const { pathname } = useLocation();
+  const publicData = usePublicSettings();
+  const { adminTheme } = useAuth();
+  const adminArea = pathname === "/admin" || pathname.startsWith("/admin/");
 
   useEffect(() => {
-    if (!data?.settings) return;
-    applyTheme(themeFromSettings(data.settings as unknown as Record<string, unknown>));
-  }, [data]);
+    if (adminArea) return;
+    const publicTheme = publicData?.settings
+      ? themeFromSettings(publicData.settings as unknown as Record<string, unknown>, "public")
+      : readCachedTheme("public");
+    applyTheme(publicTheme, "public");
+  }, [adminArea, publicData]);
+
+  useEffect(() => {
+    if (!adminArea) return;
+    applyTheme(adminTheme ?? readCachedTheme("admin"), "admin");
+  }, [adminArea, adminTheme]);
 
   return null;
 }
@@ -18,7 +30,7 @@ function ThemeFromPublicSettings() {
 export default function App() {
   return (
     <BrowserRouter>
-      <ThemeFromPublicSettings />
+      <ThemeController />
       <AppRoutes />
     </BrowserRouter>
   );

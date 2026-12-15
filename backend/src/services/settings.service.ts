@@ -2,6 +2,19 @@ import { prisma } from "../lib/prisma";
 
 export type SettingsMap = Record<string, string>;
 
+const DEFAULT_THEME = {
+  preset: "as-studio",
+  background: "#090909",
+  surface: "#0D0D0D",
+  text: "#F7F1E7",
+  muted: "#B6AA9B",
+  accent: "#D4BEA2",
+  fontStyle: "classic",
+};
+
+const PRESETS = ["as-studio", "graphite", "wine", "light", "custom"];
+const FONT_STYLES = ["classic", "modern", "editorial", "soft", "system"];
+
 export async function getSettings(): Promise<SettingsMap> {
   const rows = await prisma.businessSetting.findMany();
   return Object.fromEntries(rows.map((row) => [row.key, row.value]));
@@ -16,35 +29,40 @@ export async function getBusinessHours() {
   return prisma.businessHour.findMany({ orderBy: { weekday: "asc" } });
 }
 
-const DEFAULT_THEME = {
-  preset: "as-studio",
-  background: "#090909",
-  surface: "#0D0D0D",
-  text: "#F7F1E7",
-  muted: "#B6AA9B",
-  accent: "#D4BEA2",
-  fontStyle: "classic",
-};
-
 function themeColor(value: string | undefined, fallback: string) {
   return value && /^#[0-9a-fA-F]{6}$/.test(value) ? value : fallback;
 }
 
-function publicTheme(settings: SettingsMap) {
-  const fontStyle = ["classic", "modern", "editorial", "soft", "system"].includes(settings.theme_font_style)
-    ? settings.theme_font_style
-    : DEFAULT_THEME.fontStyle;
-  const presets = ["as-studio", "graphite", "wine", "light", "custom"];
+function themeValue(
+  settings: SettingsMap,
+  scope: "public" | "admin",
+  key: "preset" | "background" | "surface" | "text" | "muted" | "accent" | "font_style",
+  fallback: string,
+) {
+  return settings[`${scope}_theme_${key}`] || settings[`theme_${key}`] || fallback;
+}
+
+function scopedTheme(settings: SettingsMap, scope: "public" | "admin") {
+  const preset = themeValue(settings, scope, "preset", DEFAULT_THEME.preset);
+  const fontStyle = themeValue(settings, scope, "font_style", DEFAULT_THEME.fontStyle);
 
   return {
-    preset: presets.includes(settings.theme_preset) ? settings.theme_preset : DEFAULT_THEME.preset,
-    background: themeColor(settings.theme_background, DEFAULT_THEME.background),
-    surface: themeColor(settings.theme_surface, DEFAULT_THEME.surface),
-    text: themeColor(settings.theme_text, DEFAULT_THEME.text),
-    muted: themeColor(settings.theme_muted, DEFAULT_THEME.muted),
-    accent: themeColor(settings.theme_accent, DEFAULT_THEME.accent),
-    fontStyle,
+    preset: PRESETS.includes(preset) ? preset : DEFAULT_THEME.preset,
+    background: themeColor(themeValue(settings, scope, "background", DEFAULT_THEME.background), DEFAULT_THEME.background),
+    surface: themeColor(themeValue(settings, scope, "surface", DEFAULT_THEME.surface), DEFAULT_THEME.surface),
+    text: themeColor(themeValue(settings, scope, "text", DEFAULT_THEME.text), DEFAULT_THEME.text),
+    muted: themeColor(themeValue(settings, scope, "muted", DEFAULT_THEME.muted), DEFAULT_THEME.muted),
+    accent: themeColor(themeValue(settings, scope, "accent", DEFAULT_THEME.accent), DEFAULT_THEME.accent),
+    fontStyle: FONT_STYLES.includes(fontStyle) ? fontStyle : DEFAULT_THEME.fontStyle,
   };
+}
+
+export function publicTheme(settings: SettingsMap) {
+  return scopedTheme(settings, "public");
+}
+
+export function adminTheme(settings: SettingsMap) {
+  return scopedTheme(settings, "admin");
 }
 
 export function publicSettings(settings: SettingsMap) {

@@ -17,6 +17,7 @@ interface GalleryImage {
 }
 
 interface BrandGallerySettingsProps {
+  section: "general" | "gallery";
   settings: Record<string, string>;
   onSettingsChange: (settings: Record<string, string>) => void;
 }
@@ -35,7 +36,7 @@ function validImage(file: File) {
   return "";
 }
 
-export function BrandGallerySettings({ settings, onSettingsChange }: BrandGallerySettingsProps) {
+export function BrandGallerySettings({ section, settings, onSettingsChange }: BrandGallerySettingsProps) {
   const { notify } = useToast();
   const logoInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -58,14 +59,15 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
   }, []);
 
   useEffect(() => {
+    if (section !== "gallery") return;
     void loadGallery()
       .catch((error) => notify(error.message, "error"))
       .finally(() => setLoadingGallery(false));
-  }, [loadGallery, notify]);
+  }, [loadGallery, notify, section]);
 
-  async function saveSettings(next: Record<string, string>) {
-    await apiRequest("/admin/settings", { method: "PUT", body: { settings: next } });
-    onSettingsChange(next);
+  async function saveSettings(patch: Record<string, string>) {
+    await apiRequest("/admin/settings", { method: "PUT", body: { settings: patch } });
+    onSettingsChange({ ...settings, ...patch });
     await refreshPublicSettings().catch(() => undefined);
   }
 
@@ -84,7 +86,7 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
       const form = new FormData();
       form.append("image", file);
       const { url } = await apiUpload<{ url: string }>("/admin/uploads/image", form);
-      await saveSettings({ ...settings, logo_url: url });
+      await saveSettings({ logo_url: url });
       notify("Logo atualizada e padronizada.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao enviar a logo.", "error");
@@ -102,7 +104,7 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
     if (!window.confirm("Remover a logo personalizada e voltar ao padrão?")) return;
     setSavingLogo(true);
     try {
-      await saveSettings({ ...settings, logo_url: "" });
+      await saveSettings({ logo_url: "" });
       notify("Logo padrão restaurada.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao remover a logo.", "error");
@@ -189,6 +191,7 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
 
   return (
     <div className="space-y-8">
+      {section === "general" && (
       <section className="border border-white/[0.08] bg-ink-900 p-6">
         <div className="flex items-start gap-3">
           <ImagePlus className="mt-1 h-5 w-5 text-cream" strokeWidth={1.6} />
@@ -230,7 +233,9 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
           </div>
         </div>
       </section>
+      )}
 
+      {section === "gallery" && (
       <section className="border border-white/[0.08] bg-ink-900 p-6">
         <div className="flex items-start gap-3">
           <Images className="mt-1 h-5 w-5 text-cream" strokeWidth={1.6} />
@@ -314,6 +319,7 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
           ))}
         </div>
       </section>
+      )}
 
       {editorFile && (
         <LogoEditor file={editorFile} onCancel={() => setEditorFile(null)} onConfirm={applyEditedLogo} />

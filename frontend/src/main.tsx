@@ -6,7 +6,8 @@ import { ToastProvider } from "./components/admin/Toast";
 import "./styles/index.css";
 import { applyTheme, readCachedTheme } from "./theme/theme";
 
-applyTheme(readCachedTheme());
+const initialScope = window.location.pathname.startsWith("/admin") ? "admin" : "public";
+applyTheme(readCachedTheme(initialScope), initialScope);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -161,48 +161,95 @@ export function fontOption(id: string) {
   return FONT_OPTIONS.find((option) => option.id === id) ?? FONT_OPTIONS[0];
 }
 
-export function themeFromSettings(settings: Record<string, unknown>): Theme {
-  const nested = settings.theme && typeof settings.theme === "object" ? (settings.theme as Partial<Theme>) : null;
-  const read = (nestedKey: keyof Theme, rawKey: string, fallback: string) => {
-    const nestedValue = nested?.[nestedKey];
-    if (typeof nestedValue === "string" && nestedValue) return nestedValue;
-    const rawValue = settings[rawKey];
-    return typeof rawValue === "string" && rawValue ? rawValue : fallback;
+export type ThemeScope = "public" | "admin";
+
+const THEME_FIELDS = {
+  preset: "preset",
+  background: "background",
+  surface: "surface",
+  text: "text",
+  muted: "muted",
+  accent: "accent",
+  fontStyle: "font_style",
+} as const;
+
+type ThemeField = keyof typeof THEME_FIELDS;
+type ThemeValues = Partial<Record<ThemeField, unknown>>;
+
+function normalizeTheme(values: ThemeValues): Theme {
+  const read = (field: ThemeField, fallback: string) => {
+    const value = values[field];
+    return typeof value === "string" && value ? value : fallback;
   };
 
-  const background = read("background", "theme_background", DEFAULT_THEME.background);
-  const surface = read("surface", "theme_surface", DEFAULT_THEME.surface);
-  const text = read("text", "theme_text", DEFAULT_THEME.text);
-  const muted = read("muted", "theme_muted", DEFAULT_THEME.muted);
-  const accent = read("accent", "theme_accent", DEFAULT_THEME.accent);
-  const fontStyle = read("fontStyle", "theme_font_style", DEFAULT_THEME.fontStyle);
-  const preset = read("preset", "theme_preset", DEFAULT_THEME.preset);
+  const backgroundValue = read("background", DEFAULT_THEME.background);
+  const surfaceValue = read("surface", DEFAULT_THEME.surface);
+  const textValue = read("text", DEFAULT_THEME.text);
+  const mutedValue = read("muted", DEFAULT_THEME.muted);
+  const accentValue = read("accent", DEFAULT_THEME.accent);
+  const fontStyle = read("fontStyle", DEFAULT_THEME.fontStyle);
+  const accent = validHex(accentValue) ? accentValue : DEFAULT_THEME.accent;
 
   return {
-    preset,
-    background: validHex(background) ? background : DEFAULT_THEME.background,
-    surface: validHex(surface) ? surface : DEFAULT_THEME.surface,
-    text: validHex(text) ? text : DEFAULT_THEME.text,
-    muted: validHex(muted) ? muted : DEFAULT_THEME.muted,
-    accent: validHex(accent) ? accent : DEFAULT_THEME.accent,
+    preset: read("preset", DEFAULT_THEME.preset),
+    background: validHex(backgroundValue) ? backgroundValue : DEFAULT_THEME.background,
+    surface: validHex(surfaceValue) ? surfaceValue : DEFAULT_THEME.surface,
+    text: validHex(textValue) ? textValue : DEFAULT_THEME.text,
+    muted: validHex(mutedValue) ? mutedValue : DEFAULT_THEME.muted,
+    accent,
     fontStyle: FONT_OPTIONS.some((option) => option.id === fontStyle) ? fontStyle : DEFAULT_THEME.fontStyle,
     accentText: contrastText(accent),
   };
 }
 
-export function themeToSettings(theme: Theme): Record<string, string> {
+export function themeFromSettings(
+  settings: Record<string, unknown>,
+  scope: ThemeScope = "public",
+): Theme {
+  const nested = scope === "public" && settings.theme && typeof settings.theme === "object"
+    ? (settings.theme as ThemeValues)
+    : null;
+
+  const read = (field: ThemeField, fallback: string) => {
+    const suffix = THEME_FIELDS[field];
+    const scopedValue = settings[`${scope}_theme_${suffix}`];
+    if (typeof scopedValue === "string" && scopedValue) return scopedValue;
+
+    const nestedValue = nested?.[field];
+    if (typeof nestedValue === "string" && nestedValue) return nestedValue;
+
+    // As chaves antigas viram o ponto de partida dos dois temas, sem perder o visual já salvo.
+    const legacyValue = settings[`theme_${suffix}`];
+    if (typeof legacyValue === "string" && legacyValue) return legacyValue;
+
+    return fallback;
+  };
+
+  return normalizeTheme({
+    preset: read("preset", DEFAULT_THEME.preset),
+    background: read("background", DEFAULT_THEME.background),
+    surface: read("surface", DEFAULT_THEME.surface),
+    text: read("text", DEFAULT_THEME.text),
+    muted: read("muted", DEFAULT_THEME.muted),
+    accent: read("accent", DEFAULT_THEME.accent),
+    fontStyle: read("fontStyle", DEFAULT_THEME.fontStyle),
+  });
+}
+
+export function themeToSettings(theme: Theme, scope: ThemeScope = "public"): Record<string, string> {
+  const prefix = `${scope}_theme_`;
   return {
-    theme_preset: theme.preset,
-    theme_background: theme.background,
-    theme_surface: theme.surface,
-    theme_text: theme.text,
-    theme_muted: theme.muted,
-    theme_accent: theme.accent,
-    theme_font_style: theme.fontStyle,
+    [`${prefix}preset`]: theme.preset,
+    [`${prefix}background`]: theme.background,
+    [`${prefix}surface`]: theme.surface,
+    [`${prefix}text`]: theme.text,
+    [`${prefix}muted`]: theme.muted,
+    [`${prefix}accent`]: theme.accent,
+    [`${prefix}font_style`]: theme.fontStyle,
   };
 }
 
-export function applyTheme(theme: Theme) {
+export function applyTheme(theme: Theme, scope: ThemeScope = "public") {
   const root = document.documentElement;
   const light = luminance(theme.background) > 0.6;
   const shadeTarget = light ? "#000000" : "#FFFFFF";
@@ -255,17 +302,17 @@ export function applyTheme(theme: Theme) {
   }
 
   try {
-    localStorage.setItem("as-theme", JSON.stringify(theme));
+    localStorage.setItem(`as-theme-${scope}`, JSON.stringify(theme));
   } catch {
     // Armazenamento local indisponível não impede o tema de funcionar.
   }
 }
 
-export function readCachedTheme(): Theme {
+export function readCachedTheme(scope: ThemeScope = "public"): Theme {
   try {
-    const raw = localStorage.getItem("as-theme");
+    const raw = localStorage.getItem(`as-theme-${scope}`) ?? localStorage.getItem("as-theme");
     if (!raw) return DEFAULT_THEME;
-    return themeFromSettings({ theme: JSON.parse(raw) as Partial<Theme> });
+    return normalizeTheme(JSON.parse(raw) as ThemeValues);
   } catch {
     return DEFAULT_THEME;
   }

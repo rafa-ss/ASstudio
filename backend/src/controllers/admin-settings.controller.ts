@@ -5,6 +5,17 @@ import { badRequest, notFound } from "../lib/http-error";
 import { getBusinessHours, getSettings } from "../services/settings.service";
 import { removeUploadedImageIfUnused } from "../services/media.service";
 
+const THEME_PREFIXES = ["theme", "public_theme", "admin_theme"];
+const THEME_COLOR_KEYS = new Set(
+  THEME_PREFIXES.flatMap((prefix) =>
+    ["background", "surface", "text", "muted", "accent"].map((key) => `${prefix}_${key}`),
+  ),
+);
+const THEME_PRESET_KEYS = new Set(THEME_PREFIXES.map((prefix) => `${prefix}_preset`));
+const THEME_FONT_KEYS = new Set(THEME_PREFIXES.map((prefix) => `${prefix}_font_style`));
+const THEME_PRESETS = new Set(["as-studio", "graphite", "wine", "light", "custom"]);
+const THEME_FONTS = new Set(["classic", "modern", "editorial", "soft", "system"]);
+
 const EDITABLE_SETTINGS = new Set([
   "business_name",
   "business_tagline",
@@ -18,29 +29,15 @@ const EDITABLE_SETTINGS = new Set([
   "min_advance_minutes",
   "max_advance_days",
   "logo_url",
-  "theme_preset",
-  "theme_background",
-  "theme_surface",
-  "theme_text",
-  "theme_muted",
-  "theme_accent",
-  "theme_font_style",
+  ...THEME_COLOR_KEYS,
+  ...THEME_PRESET_KEYS,
+  ...THEME_FONT_KEYS,
 ]);
-
-const THEME_COLOR_KEYS = new Set([
-  "theme_background",
-  "theme_surface",
-  "theme_text",
-  "theme_muted",
-  "theme_accent",
-]);
-const THEME_PRESETS = new Set(["as-studio", "graphite", "wine", "light", "custom"]);
-const THEME_FONTS = new Set(["classic", "modern", "editorial", "soft", "system"]);
 
 function isValidThemeEntry(key: string, value: string) {
   if (THEME_COLOR_KEYS.has(key)) return /^#[0-9a-fA-F]{6}$/.test(value);
-  if (key === "theme_preset") return THEME_PRESETS.has(value);
-  if (key === "theme_font_style") return THEME_FONTS.has(value);
+  if (THEME_PRESET_KEYS.has(key)) return THEME_PRESETS.has(value);
+  if (THEME_FONT_KEYS.has(key)) return THEME_FONTS.has(value);
   return true;
 }
 

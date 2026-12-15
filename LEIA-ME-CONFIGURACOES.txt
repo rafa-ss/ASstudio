@@ -1,0 +1,14 @@
+CONFIGURAÇÕES ORGANIZADAS + TEMAS SEPARADOS
+
+1. Extraia este ZIP na raiz do projeto e substitua os arquivos.
+2. Envie as alterações para o GitHub e publique.
+
+Não há migration nova.
+
+A página Configurações passa a ter:
+- Configurações gerais: logo, informações, funcionamento e bloqueios.
+- Galerias: imagens do site.
+- Tema e cores: tema do site público e tema do painel, salvos separadamente.
+
+O tema público já salvo continua valendo. Se ainda não houver um tema próprio para o painel,
+ele começa com o mesmo visual atual. Depois disso, cada área pode ser alterada sem afetar a outra.

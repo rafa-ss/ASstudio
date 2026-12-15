@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { asyncHandler } from "../lib/async-handler";
 import { unauthorized } from "../lib/http-error";
+import { adminTheme, getSettings } from "../services/settings.service";
 import {
   createSession,
   destroySession,
@@ -15,8 +16,12 @@ export const login = asyncHandler(async (request: Request, response: Response) =
   if (!admin) throw unauthorized("E-mail ou senha inválidos.");
 
   const session = await createSession(admin.id);
+  const settings = await getSettings();
   response.cookie(SESSION_COOKIE, session.token, sessionCookieOptions(session.expiresAt));
-  response.json({ admin: { id: admin.id, name: admin.name, email: admin.email } });
+  response.json({
+    admin: { id: admin.id, name: admin.name, email: admin.email },
+    theme: adminTheme(settings),
+  });
 });
 
 export const logout = asyncHandler(async (request: Request, response: Response) => {
@@ -27,5 +32,9 @@ export const logout = asyncHandler(async (request: Request, response: Response) 
 
 export const me = asyncHandler(async (request: Request, response: Response) => {
   const admin = request.admin!;
-  response.json({ admin: { id: admin.id, name: admin.name, email: admin.email } });
+  const settings = await getSettings();
+  response.json({
+    admin: { id: admin.id, name: admin.name, email: admin.email },
+    theme: adminTheme(settings),
+  });
 });
