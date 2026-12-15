@@ -5,6 +5,10 @@ COMO PUBLICAR
 2. Envie as alterações para o GitHub e publique o site.
 3. A migration do intervalo de 30 minutos também está incluída, caso o pacote anterior ainda não tenha sido publicado.
 
+ETAPA FINAL DO AGENDAMENTO PÚBLICO
+- O botão "Enviar dados pelo WhatsApp" foi removido da quarta etapa.
+- O cliente continua vendo o código, o serviço, a data e o horário na tela.
+
 COMO FICA O DETALHE DO AGENDAMENTO
 - Enquanto estiver pendente, o botão é "Confirmar e abrir WhatsApp".
   Ao clicar, o sistema confirma o agendamento e abre a conversa do WhatsApp do cliente com a mensagem pronta.

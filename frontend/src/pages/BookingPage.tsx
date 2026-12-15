@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, CheckCircle2, Clock3, MessageCircle, Scissors } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, CheckCircle2, Clock3, Scissors } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Container } from "../components/ui/Container";
 import { Button, ButtonLink } from "../components/ui/Button";
@@ -110,19 +110,6 @@ export function BookingPage() {
       setSubmitting(false);
     }
   }
-
-  const whatsappMessage = created
-    ? [
-        `Olá! Solicitei um horário pelo site.`,
-        `Código: ${created.code}`,
-        `Serviço: ${created.service.name}`,
-        `Data: ${formatDate(created.startAt)} às ${new Date(created.startAt).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Belem" })}`,
-        `Nome: ${created.customer.name}`,
-      ].join("\n")
-    : "";
-  const whatsappUrl = bootstrap?.settings.whatsappNumber
-    ? `https://wa.me/${bootstrap.settings.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(whatsappMessage)}`
-    : "";
 
   return (
     <section className="relative min-h-screen overflow-hidden bg-ink pb-24 pt-32 sm:pt-40">
@@ -289,11 +276,6 @@ export function BookingPage() {
               <p className="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-mist">{bootstrap.settings.bookingInstructions}</p>
             )}
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              {whatsappUrl && (
-                <ButtonLink href={whatsappUrl} target="_blank" rel="noreferrer" size="lg">
-                  <MessageCircle className="h-4 w-4" /> Enviar dados pelo WhatsApp
-                </ButtonLink>
-              )}
               <ButtonLink to="/" variant="outline" size="lg">Voltar ao site</ButtonLink>
             </div>
           </div>
