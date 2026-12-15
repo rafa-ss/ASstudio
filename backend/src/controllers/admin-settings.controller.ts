@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/async-handler";
 import { badRequest, notFound } from "../lib/http-error";
 import { getBusinessHours, getSettings } from "../services/settings.service";
+import { removeUploadedImageIfUnused } from "../services/media.service";
 
 const EDITABLE_SETTINGS = new Set([
   "business_name",
@@ -16,7 +17,12 @@ const EDITABLE_SETTINGS = new Set([
   "slot_interval_minutes",
   "min_advance_minutes",
   "max_advance_days",
+  "logo_url",
 ]);
+
+function isSafeImageUrl(value: string) {
+  return value === "" || value.startsWith("/uploads/") || value.startsWith("/images/") || value.startsWith("https://");
+}
 
 export const getSettingsAdmin = asyncHandler(async (_request: Request, response: Response) => {
   const [settings, hours] = await Promise.all([getSettings(), getBusinessHours()]);
@@ -27,6 +33,11 @@ export const updateSettings = asyncHandler(async (request: Request, response: Re
   const input = request.body.settings as Record<string, string>;
   const entries = Object.entries(input).filter(([key]) => EDITABLE_SETTINGS.has(key));
   if (!entries.length) throw badRequest("Nenhuma configuração válida enviada.");
+  if (entries.some(([key, value]) => key === "logo_url" && !isSafeImageUrl(value))) {
+    throw badRequest("A logo deve ser um upload do painel ou uma URL HTTPS válida.");
+  }
+
+  const previousLogo = await prisma.businessSetting.findUnique({ where: { key: "logo_url" } });
 
   await prisma.$transaction(
     entries.map(([key, value]) =>
@@ -38,7 +49,12 @@ export const updateSettings = asyncHandler(async (request: Request, response: Re
     ),
   );
 
-  response.json({ settings: await getSettings() });
+  const settings = await getSettings();
+  if (previousLogo?.value && previousLogo.value !== settings.logo_url) {
+    await removeUploadedImageIfUnused(previousLogo.value);
+  }
+
+  response.json({ settings });
 });
 
 export const updateHours = asyncHandler(async (request: Request, response: Response) => {

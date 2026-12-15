@@ -5,6 +5,8 @@ import type { BusinessHour } from "../../types/domain";
 import { Button } from "../../components/ui/Button";
 import { useToast } from "../../components/admin/Toast";
 import { formatDateTime } from "../../lib/format";
+import { refreshPublicSettings } from "../../hooks/usePublicSettings";
+import { BrandGallerySettings } from "../../components/admin/BrandGallerySettings";
 
 interface BlockedPeriod {
   id: number;
@@ -48,6 +50,7 @@ export function SettingsPage() {
     setSaving(true);
     try {
       await apiRequest("/admin/settings", { method: "PUT", body: { settings } });
+      await refreshPublicSettings().catch(() => undefined);
       notify("Configurações salvas.");
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao salvar configurações.", "error");
@@ -104,6 +107,8 @@ export function SettingsPage() {
         <h1 className="mt-2 font-display text-4xl text-bone">Configurações</h1>
         <p className="mt-2 text-sm text-mist">Dados da barbearia, canais de contato, regras da agenda e bloqueios.</p>
       </div>
+
+      <BrandGallerySettings settings={settings} onSettingsChange={setSettings} />
 
       <section className="border border-white/[0.08] bg-ink-900 p-6">
         <h2 className="font-display text-2xl text-bone">Informações e agendamento</h2>

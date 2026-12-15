@@ -55,6 +55,7 @@ async function main() {
     min_advance_minutes: "60",
     max_advance_days: "30",
     booking_confirmation_mode: "manual",
+    logo_url: "",
     booking_instructions:
       "Chegue com alguns minutos de antecedência. O pagamento é realizado presencialmente, após o atendimento.",
   };
@@ -148,6 +149,56 @@ async function main() {
       seoDescription: "Orientações simples para preservar o corte, a textura e o acabamento entre visitas à barbearia.",
     },
   });
+
+  const galleryCount = await prisma.galleryImage.count();
+  if (galleryCount === 0) {
+    await prisma.galleryImage.createMany({
+      data: [
+        {
+          url: "/images/galeria-corte-1.jpg",
+          title: "Textura & degradê",
+          alt: "Corte degradê com acabamento texturizado",
+          category: "cortes",
+          sortOrder: 1,
+        },
+        {
+          url: "/images/galeria-barba-1.jpg",
+          title: "Barba alinhada",
+          alt: "Barba desenhada com contorno preciso",
+          category: "barba",
+          sortOrder: 2,
+        },
+        {
+          url: "/images/servico-corte.jpg",
+          title: "Clássico contemporâneo",
+          alt: "Finalização de corte clássico com tesoura",
+          category: "cortes",
+          sortOrder: 3,
+        },
+        {
+          url: "/images/servico-barba.jpg",
+          title: "Ritual de navalha",
+          alt: "Ritual de barba com navalha",
+          category: "barba",
+          sortOrder: 4,
+        },
+        {
+          url: "/images/servico-acabamento.jpg",
+          title: "Precisão nos detalhes",
+          alt: "Detalhe de acabamento na nuca",
+          category: "acabamento",
+          sortOrder: 5,
+        },
+        {
+          url: "/images/galeria-ambiente.jpg",
+          title: "A casa AS Studio",
+          alt: "Bancada da AS Studio com espelho e iluminação creme",
+          category: "acabamento",
+          sortOrder: 6,
+        },
+      ],
+    });
+  }
 
   console.log("[seed] Configurações, horários, serviços e conteúdo inicial aplicados.");
 }

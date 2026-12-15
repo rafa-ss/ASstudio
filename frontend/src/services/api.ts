@@ -45,6 +45,22 @@ export function apiGet<T>(path: string, signal?: AbortSignal) {
   return apiRequest<T>(path, { signal });
 }
 
+export async function apiUpload<T>(path: string, formData: FormData): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { Accept: "application/json" },
+    credentials: "include",
+    body: formData,
+  });
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const message = payload?.message || `Falha no upload (${response.status})`;
+    throw new ApiError(message, response.status, payload?.details);
+  }
+  return payload as T;
+}
+
 export interface HealthResponse {
   status: "ok";
   service: string;

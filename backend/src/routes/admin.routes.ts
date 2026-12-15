@@ -35,6 +35,15 @@ import {
   updateSettings,
 } from "../controllers/admin-settings.controller";
 import {
+  createGalleryImage,
+  deleteGalleryImage,
+  listGalleryAdmin,
+  reorderGallery,
+  updateGalleryImage,
+  uploadImage,
+} from "../controllers/admin-gallery.controller";
+import { receiveImage, validateUploadedImage } from "../middlewares/upload";
+import {
   getCustomer,
   listCustomers,
   updateCustomer,
@@ -45,6 +54,8 @@ import {
   blockedPeriodSchema,
   categorySchema,
   dateSchema,
+  galleryImageSchema,
+  galleryReorderSchema,
   hoursSchema,
   idParamSchema,
   loginSchema,
@@ -136,6 +147,17 @@ adminRoutes.patch("/customers/:id", validate({ params: idParamSchema }), updateC
 
 adminRoutes.get("/settings", getSettingsAdmin);
 adminRoutes.put("/settings", validate({ body: settingsSchema }), updateSettings);
+
+adminRoutes.post("/uploads/image", receiveImage, validateUploadedImage, uploadImage);
+adminRoutes.get("/gallery", listGalleryAdmin);
+adminRoutes.put("/gallery/reorder", validate({ body: galleryReorderSchema }), reorderGallery);
+adminRoutes.post("/gallery", validate({ body: galleryImageSchema }), createGalleryImage);
+adminRoutes.patch(
+  "/gallery/:id",
+  validate({ params: idParamSchema, body: galleryImageSchema.partial() }),
+  updateGalleryImage,
+);
+adminRoutes.delete("/gallery/:id", validate({ params: idParamSchema }), deleteGalleryImage);
 adminRoutes.put("/hours", validate({ body: hoursSchema }), updateHours);
 adminRoutes.get("/blocked-periods", listBlockedPeriods);
 adminRoutes.post("/blocked-periods", validate({ body: blockedPeriodSchema }), createBlockedPeriod);

@@ -69,6 +69,24 @@ export const settingsSchema = z.object({
   settings: z.record(z.string(), z.string().max(5000)),
 });
 
+const imageUrlSchema = z.string().trim().min(1).max(500).refine(
+  (value) => value.startsWith("/uploads/") || value.startsWith("/images/") || value.startsWith("https://"),
+  "Informe uma imagem enviada pelo painel ou uma URL HTTPS válida.",
+);
+
+export const galleryImageSchema = z.object({
+  url: imageUrlSchema,
+  title: z.string().trim().max(120).nullable().optional(),
+  alt: z.string().trim().min(2).max(255),
+  category: z.string().trim().max(60).nullable().optional(),
+  sortOrder: z.coerce.number().int().min(0).max(9999).optional(),
+  active: z.boolean().optional(),
+});
+
+export const galleryReorderSchema = z.object({
+  ids: z.array(z.coerce.number().int().positive()).min(1).max(200),
+});
+
 export const hoursSchema = z.object({
   hours: z.array(
     z.object({

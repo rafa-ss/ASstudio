@@ -8,12 +8,24 @@ interface Bootstrap {
 }
 
 let cache: Bootstrap | null = null;
+const listeners = new Set<(data: Bootstrap) => void>();
+
+export async function refreshPublicSettings() {
+  const response = await apiGet<Bootstrap>("/public/bootstrap");
+  cache = response;
+  listeners.forEach((listener) => listener(response));
+  return response;
+}
 
 export function usePublicSettings() {
   const [data, setData] = useState<Bootstrap | null>(cache);
 
   useEffect(() => {
-    if (cache) return;
+    listeners.add(setData);
+    if (cache) {
+      setData(cache);
+      return () => listeners.delete(setData);
+    }
     let active = true;
     apiGet<Bootstrap>("/public/bootstrap")
       .then((response) => {
@@ -23,6 +35,7 @@ export function usePublicSettings() {
       .catch(() => undefined);
     return () => {
       active = false;
+      listeners.delete(setData);
     };
   }, []);
 

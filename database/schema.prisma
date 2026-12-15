@@ -3,6 +3,7 @@ generator client {
   output   = "../backend/node_modules/.prisma/client"
 }
 
+// O seed fica em database/ e resolve @prisma/client a partir da raiz.
 generator seedClient {
   provider = "prisma-client-js"
   output   = "../node_modules/.prisma/client"
@@ -194,6 +195,7 @@ model BlogPost {
 model GalleryImage {
   id        Int      @id @default(autoincrement())
   url       String   @db.VarChar(500)
+  title     String?  @db.VarChar(120)
   alt       String   @db.VarChar(255)
   category  String?  @db.VarChar(60)
   sortOrder Int      @default(0) @map("sort_order")

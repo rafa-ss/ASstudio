@@ -27,5 +27,6 @@ export function publicSettings(settings: SettingsMap) {
     timezone: settings.timezone || "America/Belem",
     bookingInstructions: settings.booking_instructions || "",
     confirmationMode: settings.booking_confirmation_mode || "manual",
+    logoUrl: settings.logo_url || "",
   };
 }

@@ -73,6 +73,7 @@ export interface PublicSettings {
   timezone: string;
   bookingInstructions: string;
   confirmationMode: string;
+  logoUrl: string;
 }
 
 export interface AgendaSlot {

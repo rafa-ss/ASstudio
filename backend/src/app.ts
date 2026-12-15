@@ -6,6 +6,7 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import { env } from "./config/env";
+import { uploadsDirectory } from "./config/uploads";
 import { routes } from "./routes";
 import { notFound } from "./middlewares/not-found";
 import { errorHandler } from "./middlewares/error-handler";
@@ -29,8 +30,9 @@ export function createApp() {
       callback(new Error("Origem não permitida pelo CORS"));
     }),
   );
-  app.use(express.json({ limit: "1mb" }));
-  app.use(cookieParser());
+app.use(express.json({ limit: "1mb" }));
+app.use(cookieParser());
+app.use("/uploads", express.static(uploadsDirectory, { maxAge: "7d" }));
   app.use(morgan(env.isProduction ? "combined" : "dev"));
   // O limite geral vale para a API, não para os arquivos estáticos do site.
   app.use(

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { Container } from "../ui/Container";
 import { SectionHeading } from "../ui/SectionHeading";
-import { galleryItems } from "../../content/site";
+import { galleryItems, type GalleryItem } from "../../content/site";
+import { apiGet } from "../../services/api";
 import { cn } from "../../lib/cn";
 
 const filters = [
@@ -14,13 +15,51 @@ const filters = [
 
 type FilterId = (typeof filters)[number]["id"];
 
+interface GalleryApiImage {
+  id: number;
+  url: string;
+  title: string | null;
+  alt: string;
+  category: string | null;
+}
+
+const EMPTY_GALLERY: GalleryItem[] = [];
+
+function toGalleryItem(image: GalleryApiImage): GalleryItem {
+  const category = image.category === "cortes" || image.category === "barba" || image.category === "acabamento"
+    ? image.category
+    : "acabamento";
+  return {
+    src: image.url,
+    alt: image.alt,
+    title: image.title || image.alt,
+    category,
+  };
+}
+
 export function GallerySection() {
   const [filter, setFilter] = useState<FilterId>("todos");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [remoteItems, setRemoteItems] = useState<GalleryItem[] | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    apiGet<{ images: GalleryApiImage[] }>("/public/gallery")
+      .then((response) => {
+        if (active) setRemoteItems(response.images.map(toGalleryItem));
+      })
+      .catch(() => {
+        if (active) setRemoteItems(galleryItems);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const sourceItems = remoteItems ?? EMPTY_GALLERY;
   const items = useMemo(
-    () => (filter === "todos" ? galleryItems : galleryItems.filter((item) => item.category === filter)),
-    [filter],
+    () => (filter === "todos" ? sourceItems : sourceItems.filter((item) => item.category === filter)),
+    [filter, sourceItems],
   );
 
   const closeLightbox = useCallback(() => setLightboxIndex(null), []);
@@ -49,6 +88,9 @@ export function GallerySection() {
   }, [lightboxIndex, closeLightbox, showPrevious, showNext]);
 
   const activeItem = lightboxIndex === null ? null : items[lightboxIndex];
+
+  // Enquanto carrega ou se todas as imagens forem desativadas/excluídas, oculta a seção.
+  if (remoteItems === null || remoteItems.length === 0) return null;
 
   return (
     <section id="galeria" className="bg-ink py-24 sm:py-32">
