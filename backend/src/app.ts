@@ -17,7 +17,19 @@ export function createApp() {
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
 
-  app.use(helmet());
+  const contentSecurityDirectives = helmet.contentSecurityPolicy.getDefaultDirectives();
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          ...contentSecurityDirectives,
+          // Pré-visualização local do editor de imagens (URL.createObjectURL).
+          "img-src": ["'self'", "data:", "https:", "blob:"],
+        },
+      },
+    }),
+  );
   app.use(
     cors((request, callback) => {
       const origin = request.header("Origin");

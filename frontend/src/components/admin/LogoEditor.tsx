@@ -172,7 +172,7 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
           <div>
             <p className="text-[0.62rem] font-semibold uppercase tracking-luxe text-cream">Logo quadrada</p>
             <h2 className="mt-2 font-display text-2xl text-bone">Ajuste sua imagem</h2>
-            <p className="mt-2 text-sm text-mist">Arraste, use o zoom e ajuste bordas e fundo. No site, a logo aparece sempre em 44×44 px.</p>
+            <p className="mt-2 text-sm text-mist">Para cortar, escolha Preencher e arraste a imagem. Ajuste zoom, bordas e fundo; no site, a logo aparece em 44×44 px.</p>
           </div>
           <button type="button" onClick={onCancel} className="grid h-10 w-10 shrink-0 place-items-center border border-white/15 text-bone hover:border-cream/60" aria-label="Fechar editor">
             <X className="h-4 w-4" />
@@ -248,7 +248,7 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
                   mode === "cover" ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50",
                 )}
               >
-                Preencher
+                Cortar / Preencher
               </button>
             </div>
           </div>
