@@ -22,6 +22,7 @@ export const listServices = asyncHandler(async (_request: Request, response: Res
 export const getAvailability = asyncHandler(async (request: Request, response: Response) => {
   const { serviceId, date } = request.query as unknown as { serviceId: number; date: string };
   const agenda = await buildAgenda({ serviceId, date, includeUnavailable: false });
+  response.setHeader("Cache-Control", "no-store");
   response.json(agenda);
 });
 

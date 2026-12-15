@@ -50,14 +50,37 @@ export function BookingPage() {
   }, [searchParams]);
 
   useEffect(() => {
-    if (!serviceId || !date) return;
-    setLoadingSlots(true);
     setTime("");
-    apiGet<Agenda>(`/public/availability?serviceId=${serviceId}&date=${date}`)
-      .then((data) => setAgenda(data))
-      .catch((err) => setError(err instanceof Error ? err.message : "Erro ao consultar horários."))
-      .finally(() => setLoadingSlots(false));
   }, [serviceId, date]);
+
+  useEffect(() => {
+    if (!serviceId || !date || step !== 2) return;
+    let active = true;
+
+    async function loadAvailability(showSpinner: boolean) {
+      if (showSpinner) setLoadingSlots(true);
+      try {
+        const data = await apiGet<Agenda>(`/public/availability?serviceId=${serviceId}&date=${date}`);
+        if (!active) return;
+        setAgenda(data);
+        setError("");
+        setTime((current) =>
+          current && !data.slots.some((slot) => slot.time === current && slot.status === "available") ? "" : current,
+        );
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : "Erro ao consultar horários.");
+      } finally {
+        if (active && showSpinner) setLoadingSlots(false);
+      }
+    }
+
+    void loadAvailability(true);
+    const interval = window.setInterval(() => void loadAvailability(false), 30000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [serviceId, date, step]);
 
   const availableSlots = useMemo(() => agenda?.slots.filter((slot) => slot.status === "available") ?? [], [agenda]);
 

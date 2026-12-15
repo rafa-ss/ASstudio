@@ -1,0 +1,12 @@
+ATUALIZAÇÃO DA AGENDA
+
+1. Extraia este ZIP na raiz do projeto e substitua os arquivos.
+2. Envie as alterações para o GitHub e publique.
+
+Não há migration nova.
+
+A tela de horários passa a recarregar ao abrir a etapa de data/horário e a cada 30 segundos.
+As consultas de agenda também deixam de usar cache.
+Se um horário for reservado enquanto a tela estiver aberta, ele deixa de aparecer como disponível.
+
+O servidor já bloqueava o horário corretamente; a correção evita mostrar uma lista antiga.

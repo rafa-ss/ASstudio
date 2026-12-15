@@ -76,6 +76,7 @@ export const getAgenda = asyncHandler(async (request: Request, response: Respons
   if (!Number.isInteger(serviceId) || serviceId <= 0) throw badRequest("Informe o serviço.");
 
   const agenda = await buildAgenda({ date, serviceId, includeUnavailable: true });
+  response.setHeader("Cache-Control", "no-store");
   response.json(agenda);
 });
 
