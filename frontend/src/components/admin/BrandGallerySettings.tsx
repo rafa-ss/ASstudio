@@ -194,7 +194,7 @@ export function BrandGallerySettings({ settings, onSettingsChange }: BrandGaller
           <ImagePlus className="mt-1 h-5 w-5 text-cream" strokeWidth={1.6} />
           <div>
             <h2 className="font-display text-2xl text-bone">Logo do site</h2>
-            <p className="mt-2 text-sm text-mist">Envie uma imagem JPG, PNG ou WebP de até 5 MB. O editor padroniza a logo em 480×160 px para o cabeçalho, rodapé e login.</p>
+            <p className="mt-2 text-sm text-mist">Envie uma imagem JPG, PNG ou WebP de até 5 MB. O editor padroniza a logo quadrada para o cabeçalho, rodapé e login.</p>
           </div>
         </div>
 

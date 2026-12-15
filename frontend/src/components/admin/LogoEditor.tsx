@@ -3,9 +3,6 @@ import { Check, Move, X, ZoomIn } from "lucide-react";
 import { Button } from "../ui/Button";
 import { cn } from "../../lib/cn";
 
-const OUTPUT_WIDTH = 480;
-const OUTPUT_HEIGHT = 160;
-
 type FitMode = "cover" | "contain";
 
 interface LogoEditorProps {
@@ -14,14 +11,32 @@ interface LogoEditorProps {
   onConfirm: (file: File) => void;
 }
 
+function roundedPath(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
+  const r = Math.min(radius, width / 2, height / 2);
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + width, y, x + width, y + height, r);
+  context.arcTo(x + width, y + height, x, y + height, r);
+  context.arcTo(x, y + height, x, y, r);
+  context.arcTo(x, y, x + width, y, r);
+  context.closePath();
+}
+
 export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
   const dragRef = useRef<{ pointerId: number; x: number; y: number; offsetX: number; offsetY: number } | null>(null);
-  const [image, setImage] = useState<HTMLImageElement | null>(null);
-  const [mode, setMode] = useState<FitMode>("cover");
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [mode, setMode] = useState<FitMode>("contain");
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [background, setBackground] = useState("transparent");
+  const [radius, setRadius] = useState(12);
+  const [transparent, setTransparent] = useState(true);
+  const [backgroundColor, setBackgroundColor] = useState("#0b0b0b");
+  const [borderWidth, setBorderWidth] = useState(0);
+  const [borderColor, setBorderColor] = useState("#d4bea2");
+  const [resolution, setResolution] = useState(512);
 
   const sourceUrl = useMemo(() => URL.createObjectURL(file), [file]);
 
@@ -30,56 +45,37 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
   }, [sourceUrl]);
 
   useEffect(() => {
-    const loaded = new Image();
-    loaded.onload = () => {
-      setImage(loaded);
-      setMode("cover");
-      setZoom(1);
-      setOffset({ x: 0, y: 0 });
-    };
-    loaded.src = sourceUrl;
-    return () => {
-      loaded.onload = null;
-    };
+    setReady(false);
+    setLoadError(false);
+    setMode("contain");
+    setZoom(1);
+    setOffset({ x: 0, y: 0 });
+    setRadius(12);
+    setTransparent(true);
+    setBackgroundColor("#0b0b0b");
+    setBorderWidth(0);
+    setBorderColor("#d4bea2");
+    setResolution(512);
   }, [sourceUrl]);
 
-  function baseScale(fitMode: FitMode) {
-    if (!image) return 1;
-    const widthScale = OUTPUT_WIDTH / image.naturalWidth;
-    const heightScale = OUTPUT_HEIGHT / image.naturalHeight;
-    return fitMode === "cover" ? Math.max(widthScale, heightScale) : Math.min(widthScale, heightScale);
+  function imageSize(containerSize: number) {
+    const image = imageRef.current;
+    if (!image?.naturalWidth || !image.naturalHeight) return null;
+    const widthScale = containerSize / image.naturalWidth;
+    const heightScale = containerSize / image.naturalHeight;
+    const base = mode === "cover" ? Math.max(widthScale, heightScale) : Math.min(widthScale, heightScale);
+    const scale = base * zoom;
+    return { width: image.naturalWidth * scale, height: image.naturalHeight * scale };
   }
 
-  function panLimits(fitMode = mode, zoomValue = zoom) {
-    if (!image) return { x: 0, y: 0 };
-    const scale = baseScale(fitMode) * zoomValue;
+  function panLimits(containerSize: number) {
+    const size = imageSize(containerSize);
+    if (!size) return { x: 0, y: 0 };
     return {
-      x: Math.max(0, (image.naturalWidth * scale - OUTPUT_WIDTH) / 2),
-      y: Math.max(0, (image.naturalHeight * scale - OUTPUT_HEIGHT) / 2),
+      x: Math.max(0, (size.width - containerSize) / 2),
+      y: Math.max(0, (size.height - containerSize) / 2),
     };
   }
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
-
-    context.clearRect(0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT);
-    if (background !== "transparent") {
-      context.fillStyle = background;
-      context.fillRect(0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT);
-    }
-    if (!image) return;
-
-    const scale = baseScale(mode) * zoom;
-    const width = image.naturalWidth * scale;
-    const height = image.naturalHeight * scale;
-    const x = (OUTPUT_WIDTH - width) / 2 + offset.x;
-    const y = (OUTPUT_HEIGHT - height) / 2 + offset.y;
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
-    context.drawImage(image, x, y, width, height);
-  }, [background, image, mode, offset, zoom]);
 
   function changeZoom(value: number) {
     setZoom(value);
@@ -92,8 +88,8 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
     setOffset({ x: 0, y: 0 });
   }
 
-  function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
-    if (!image) return;
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (!ready) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
       pointerId: event.pointerId,
@@ -104,31 +100,68 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
     };
   }
 
-  function handlePointerMove(event: PointerEvent<HTMLCanvasElement>) {
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const drag = dragRef.current;
-    const canvas = canvasRef.current;
-    if (!drag || drag.pointerId !== event.pointerId || !canvas) return;
+    const frame = frameRef.current;
+    if (!drag || drag.pointerId !== event.pointerId || !frame) return;
 
-    const bounds = canvas.getBoundingClientRect();
-    const dx = (event.clientX - drag.x) * (OUTPUT_WIDTH / bounds.width);
-    const dy = (event.clientY - drag.y) * (OUTPUT_HEIGHT / bounds.height);
-    const limits = panLimits();
+    const containerSize = frame.getBoundingClientRect().width;
+    const limits = panLimits(containerSize);
     setOffset({
-      x: Math.min(limits.x, Math.max(-limits.x, drag.offsetX + dx)),
-      y: Math.min(limits.y, Math.max(-limits.y, drag.offsetY + dy)),
+      x: Math.min(limits.x, Math.max(-limits.x, drag.offsetX + event.clientX - drag.x)),
+      y: Math.min(limits.y, Math.max(-limits.y, drag.offsetY + event.clientY - drag.y)),
     });
   }
 
-  function stopDragging(event: PointerEvent<HTMLCanvasElement>) {
+  function stopDragging(event: PointerEvent<HTMLDivElement>) {
     if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
   }
 
   function confirm() {
-    const canvas = canvasRef.current;
-    if (!canvas || !image) return;
+    const image = imageRef.current;
+    if (!image || !ready) return;
+
+    const size = resolution;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const cornerRadius = (radius / 100) * size;
+    context.save();
+    roundedPath(context, 0, 0, size, size, cornerRadius);
+    context.clip();
+
+    if (!transparent) {
+      context.fillStyle = backgroundColor;
+      context.fillRect(0, 0, size, size);
+    }
+
+    const dimensions = imageSize(size);
+    if (!dimensions) return;
+    const previewSize = frameRef.current?.getBoundingClientRect().width || size;
+    const offsetScale = size / previewSize;
+    const x = (size - dimensions.width) / 2 + offset.x * offsetScale;
+    const y = (size - dimensions.height) / 2 + offset.y * offsetScale;
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, x, y, dimensions.width, dimensions.height);
+    context.restore();
+
+    if (borderWidth > 0) {
+      context.save();
+      roundedPath(context, 0, 0, size, size, cornerRadius);
+      context.clip();
+      context.strokeStyle = borderColor;
+      context.lineWidth = borderWidth * 2;
+      context.stroke();
+      context.restore();
+    }
+
     canvas.toBlob((blob) => {
       if (!blob) return;
-      onConfirm(new File([blob], "logo-480x160.png", { type: "image/png" }));
+      onConfirm(new File([blob], `logo-quadrada-${size}.png`, { type: "image/png" }));
     }, "image/png");
   }
 
@@ -137,51 +170,66 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
       <div className="max-h-[95vh] w-full max-w-3xl overflow-y-auto border border-white/10 bg-ink-900 p-5 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[0.62rem] font-semibold uppercase tracking-luxe text-cream">Padronização da logo</p>
+            <p className="text-[0.62rem] font-semibold uppercase tracking-luxe text-cream">Logo quadrada</p>
             <h2 className="mt-2 font-display text-2xl text-bone">Ajuste sua imagem</h2>
-            <p className="mt-2 text-sm text-mist">A logo final terá sempre 480×160 px. Arraste para posicionar e use o zoom.</p>
+            <p className="mt-2 text-sm text-mist">Arraste, use o zoom e ajuste bordas e fundo. No site, a logo aparece sempre em 44×44 px.</p>
           </div>
           <button type="button" onClick={onCancel} className="grid h-10 w-10 shrink-0 place-items-center border border-white/15 text-bone hover:border-cream/60" aria-label="Fechar editor">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div
-          className="mt-6 border border-white/10 p-2"
-          style={{
-            backgroundColor: "#202020",
-            backgroundImage:
-              "linear-gradient(45deg, #303030 25%, transparent 25%), linear-gradient(-45deg, #303030 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #303030 75%), linear-gradient(-45deg, transparent 75%, #303030 75%)",
-            backgroundSize: "20px 20px",
-            backgroundPosition: "0 0, 0 10px, 10px -10px, -10px 0",
-          }}
-        >
-          <canvas
-            ref={canvasRef}
-            width={OUTPUT_WIDTH}
-            height={OUTPUT_HEIGHT}
-            className="block h-auto w-full cursor-grab touch-none active:cursor-grabbing"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={stopDragging}
-            onPointerCancel={stopDragging}
-          />
+        <div className="mt-6 flex justify-center">
+          <div
+            className="w-full max-w-[420px] border border-white/10 p-2"
+            style={{
+              backgroundColor: "#202020",
+              backgroundImage:
+                "linear-gradient(45deg, #303030 25%, transparent 25%), linear-gradient(-45deg, #303030 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #303030 75%), linear-gradient(-45deg, transparent 75%, #303030 75%)",
+              backgroundSize: "20px 20px",
+              backgroundPosition: "0 0, 0 10px, 10px -10px, -10px 0",
+            }}
+          >
+            <div
+              ref={frameRef}
+              className="relative aspect-square w-full cursor-grab touch-none overflow-hidden active:cursor-grabbing"
+              style={{
+                borderRadius: `${radius}%`,
+                backgroundColor: transparent ? "transparent" : backgroundColor,
+                boxShadow: borderWidth > 0 ? `inset 0 0 0 ${borderWidth}px ${borderColor}` : undefined,
+              }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={stopDragging}
+              onPointerCancel={stopDragging}
+            >
+              <img
+                ref={imageRef}
+                src={sourceUrl}
+                alt="Pré-visualização da logo"
+                draggable={false}
+                onLoad={() => setReady(true)}
+                onError={() => setLoadError(true)}
+                className="pointer-events-none absolute inset-0 h-full w-full select-none"
+                style={{
+                  objectFit: mode,
+                  transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
+                  transformOrigin: "center",
+                }}
+              />
+              {loadError && (
+                <div className="absolute inset-0 grid place-items-center bg-ink p-6 text-center text-sm text-red-200">
+                  Não foi possível abrir esta imagem. Tente um arquivo JPG, PNG ou WebP.
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           <div>
             <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Enquadramento</span>
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => changeMode("cover")}
-                className={cn(
-                  "border px-3 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe",
-                  mode === "cover" ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50",
-                )}
-              >
-                Preencher
-              </button>
               <button
                 type="button"
                 onClick={() => changeMode("contain")}
@@ -192,34 +240,66 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
               >
                 Mostrar tudo
               </button>
+              <button
+                type="button"
+                onClick={() => changeMode("cover")}
+                className={cn(
+                  "border px-3 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe",
+                  mode === "cover" ? "border-cream bg-cream text-ink" : "border-white/15 text-mist hover:border-cream/50",
+                )}
+              >
+                Preencher
+              </button>
             </div>
-            <p className="mt-2 text-xs text-mist">
-              {mode === "cover" ? "Preenche todo o espaço e pode cortar as bordas." : "Mostra a imagem inteira, sem cortar."}
-            </p>
           </div>
 
           <label className="block">
-            <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Fundo</span>
-            <select value={background} onChange={(event) => setBackground(event.target.value)} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone">
-              <option value="transparent">Transparente</option>
-              <option value="#0b0b0b">Escuro</option>
-              <option value="#f4efe7">Claro</option>
+            <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Resolução do arquivo</span>
+            <select value={resolution} onChange={(event) => setResolution(Number(event.target.value))} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone">
+              <option value={256}>256 × 256 px</option>
+              <option value={512}>512 × 512 px (recomendado)</option>
+              <option value={1024}>1024 × 1024 px</option>
             </select>
           </label>
+
+          <label className="block">
+            <span className="flex items-center justify-between text-[0.6rem] uppercase tracking-luxe text-mist">
+              Cantos arredondados <span>{radius}%</span>
+            </span>
+            <input type="range" min={0} max={50} step={1} value={radius} onChange={(event) => setRadius(Number(event.target.value))} className="mt-4 w-full accent-[#d4bea2]" />
+          </label>
+
+          <label className="block">
+            <span className="flex items-center justify-between text-[0.6rem] uppercase tracking-luxe text-mist">
+              Espessura da borda <span>{borderWidth}px</span>
+            </span>
+            <input type="range" min={0} max={24} step={1} value={borderWidth} onChange={(event) => setBorderWidth(Number(event.target.value))} className="mt-4 w-full accent-[#d4bea2]" />
+          </label>
+
+          <div className="flex flex-wrap items-end gap-4">
+            <label className="flex items-center gap-2 pb-2 text-sm text-bone">
+              <input type="checkbox" checked={transparent} onChange={(event) => setTransparent(event.target.checked)} />
+              Fundo transparente
+            </label>
+            {!transparent && (
+              <label className="block">
+                <span className="text-[0.58rem] uppercase tracking-luxe text-mist">Cor do fundo</span>
+                <input type="color" value={backgroundColor} onChange={(event) => setBackgroundColor(event.target.value)} className="mt-1 block h-10 w-16 border border-white/15 bg-ink" />
+              </label>
+            )}
+            {borderWidth > 0 && (
+              <label className="block">
+                <span className="text-[0.58rem] uppercase tracking-luxe text-mist">Cor da borda</span>
+                <input type="color" value={borderColor} onChange={(event) => setBorderColor(event.target.value)} className="mt-1 block h-10 w-16 border border-white/15 bg-ink" />
+              </label>
+            )}
+          </div>
 
           <label className="block md:col-span-2">
             <span className="flex items-center gap-2 text-[0.6rem] uppercase tracking-luxe text-mist">
               <ZoomIn className="h-3.5 w-3.5" /> Zoom
             </span>
-            <input
-              type="range"
-              min={1}
-              max={4}
-              step={0.01}
-              value={zoom}
-              onChange={(event) => changeZoom(Number(event.target.value))}
-              className="mt-3 w-full accent-[#d4bea2]"
-            />
+            <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(event) => changeZoom(Number(event.target.value))} className="mt-3 w-full accent-[#d4bea2]" />
           </label>
         </div>
 
@@ -229,7 +309,7 @@ export function LogoEditor({ file, onCancel, onConfirm }: LogoEditorProps) {
           </p>
           <div className="flex gap-3">
             <Button variant="outline" onClick={onCancel}>Cancelar</Button>
-            <Button onClick={confirm} disabled={!image}>
+            <Button onClick={confirm} disabled={!ready || loadError}>
               <Check className="h-4 w-4" /> Aplicar e salvar
             </Button>
           </div>
