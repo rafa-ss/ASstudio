@@ -109,7 +109,34 @@ export function SettingsPage() {
     }
   }
 
+  function validateHours() {
+    for (const hour of hours) {
+      const day = weekdayNames[hour.weekday];
+      if (hour.opensAt >= hour.closesAt) {
+        return `${day}: a abertura deve ser antes do fechamento.`;
+      }
+      if (Boolean(hour.breakStart) !== Boolean(hour.breakEnd)) {
+        return `${day}: informe o início e o fim da pausa.`;
+      }
+      if (hour.breakStart && hour.breakEnd) {
+        if (hour.breakStart >= hour.breakEnd) {
+          return `${day}: o início da pausa deve ser antes do fim.`;
+        }
+        if (hour.breakStart < hour.opensAt || hour.breakEnd > hour.closesAt) {
+          return `${day}: a pausa deve ficar dentro do horário de funcionamento.`;
+        }
+      }
+    }
+    return "";
+  }
+
   async function saveHours() {
+    const validationError = validateHours();
+    if (validationError) {
+      notify(validationError, "error");
+      return;
+    }
+
     setSaving(true);
     try {
       await apiRequest("/admin/hours", {
@@ -213,21 +240,38 @@ export function SettingsPage() {
 
           <section className="border border-white/[0.08] bg-ink-900 p-6">
             <h2 className="font-display text-2xl text-bone">Funcionamento e pausas</h2>
-            <div className="mt-6 space-y-3">
+            <div className="mt-4 border border-cream/25 bg-cream/[0.06] p-4 text-sm leading-relaxed text-mist">
+              <p><strong className="text-bone">Abertura e fechamento:</strong> período em que a barbearia atende.</p>
+              <p className="mt-1"><strong className="text-bone">Início e fim da pausa:</strong> intervalo dentro desse período, como o almoço.</p>
+              <p className="mt-1">Exemplo: abre às 08:00, fecha às 20:00 e faz pausa das 12:00 às 14:00.</p>
+            </div>
+            <div className="mt-6 space-y-5">
               {orderedHours.map((hour) => (
-                <div key={hour.weekday} className="grid items-center gap-3 border-b border-white/[0.06] pb-3 md:grid-cols-[150px_90px_1fr_1fr_1fr_1fr]">
-                  <label className="flex items-center gap-2 text-sm text-bone">
+                <div key={hour.weekday} className="grid items-end gap-3 border-b border-white/[0.06] pb-5 md:grid-cols-[150px_90px_1fr_1fr_1fr_1fr]">
+                  <label className="flex items-center gap-2 pb-2 text-sm text-bone">
                     <input type="checkbox" checked={hour.isOpen} onChange={(event) => updateHour(hour.weekday, { isOpen: event.target.checked })} />
                     {weekdayNames[hour.weekday]}
                   </label>
-                  <span className="text-xs text-mist">{hour.isOpen ? "Aberto" : "Fechado"}</span>
-                  <input type="time" value={hour.opensAt} onChange={(event) => updateHour(hour.weekday, { opensAt: event.target.value })} className="border border-white/15 bg-ink px-2 py-2 text-sm text-bone" aria-label={`Abertura ${weekdayNames[hour.weekday]}`} />
-                  <input type="time" value={hour.closesAt} onChange={(event) => updateHour(hour.weekday, { closesAt: event.target.value })} className="border border-white/15 bg-ink px-2 py-2 text-sm text-bone" aria-label={`Fechamento ${weekdayNames[hour.weekday]}`} />
-                  <input type="time" value={hour.breakStart ?? ""} onChange={(event) => updateHour(hour.weekday, { breakStart: event.target.value || null })} className="border border-white/15 bg-ink px-2 py-2 text-sm text-bone" aria-label={`Início da pausa ${weekdayNames[hour.weekday]}`} />
-                  <input type="time" value={hour.breakEnd ?? ""} onChange={(event) => updateHour(hour.weekday, { breakEnd: event.target.value || null })} className="border border-white/15 bg-ink px-2 py-2 text-sm text-bone" aria-label={`Fim da pausa ${weekdayNames[hour.weekday]}`} />
+                  <span className="pb-2 text-xs text-mist">{hour.isOpen ? "Aberto neste dia" : "Fechado neste dia"}</span>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[0.58rem] uppercase tracking-luxe text-mist">Abertura</span>
+                    <input type="time" value={hour.opensAt} onChange={(event) => updateHour(hour.weekday, { opensAt: event.target.value })} className="w-full border border-white/15 bg-ink px-2 py-2 text-sm text-bone" />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[0.58rem] uppercase tracking-luxe text-mist">Fechamento</span>
+                    <input type="time" value={hour.closesAt} onChange={(event) => updateHour(hour.weekday, { closesAt: event.target.value })} className="w-full border border-white/15 bg-ink px-2 py-2 text-sm text-bone" />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[0.58rem] uppercase tracking-luxe text-mist">Início da pausa</span>
+                    <input type="time" value={hour.breakStart ?? ""} onChange={(event) => updateHour(hour.weekday, { breakStart: event.target.value || null })} className="w-full border border-white/15 bg-ink px-2 py-2 text-sm text-bone" />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 block text-[0.58rem] uppercase tracking-luxe text-mist">Fim da pausa</span>
+                    <input type="time" value={hour.breakEnd ?? ""} onChange={(event) => updateHour(hour.weekday, { breakEnd: event.target.value || null })} className="w-full border border-white/15 bg-ink px-2 py-2 text-sm text-bone" />
+                  </label>
                 </div>
               ))}
-              <p className="text-xs text-mist">Colunas: abertura, fechamento, início da pausa e fim da pausa.</p>
+              <p className="text-xs text-mist">Se não houver pausa, deixe os dois campos de pausa vazios.</p>
             </div>
             <Button className="mt-6" disabled={saving} onClick={saveHours}><Save className="h-4 w-4" /> Salvar horários</Button>
           </section>

@@ -1,0 +1,14 @@
+HORÁRIOS COM CAMPOS IDENTIFICADOS
+
+1. Extraia este ZIP na raiz do projeto e substitua os arquivos.
+2. Envie as alterações para o GitHub e publique.
+
+Não há migration nova.
+
+Os campos agora aparecem identificados:
+Abertura, Fechamento, Início da pausa e Fim da pausa.
+
+O sistema também impede salvar uma pausa fora do expediente.
+
+Depois de publicar, confira os horários em:
+Configurações > Configurações gerais > Funcionamento e pausas.

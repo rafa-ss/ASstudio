@@ -98,6 +98,14 @@ export const updateHours = asyncHandler(async (request: Request, response: Respo
     if ((hour.breakStart && !hour.breakEnd) || (!hour.breakStart && hour.breakEnd)) {
       throw badRequest("Informe início e fim da pausa.");
     }
+    if (hour.breakStart && hour.breakEnd) {
+      if (hour.breakStart >= hour.breakEnd) {
+        throw badRequest("O início da pausa deve ser antes do fim.");
+      }
+      if (hour.breakStart < hour.opensAt || hour.breakEnd > hour.closesAt) {
+        throw badRequest("A pausa deve ficar dentro do horário de funcionamento.");
+      }
+    }
   }
 
   await prisma.$transaction(
