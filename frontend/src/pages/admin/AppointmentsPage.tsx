@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { Search } from "lucide-react";
-import { apiGet } from "../../services/api";
+import { Search, Trash2 } from "lucide-react";
+import { apiGet, apiRequest } from "../../services/api";
 import type { Appointment, AppointmentStatus } from "../../types/domain";
 import { AppointmentBadge, PaymentBadge } from "../../components/admin/StatusBadge";
 import { AppointmentDetailsModal } from "../../components/admin/AppointmentDetailsModal";
 import { formatDate, formatPhone, formatTime, todayISO } from "../../lib/format";
 import { useAdminRealtime } from "../../hooks/useAdminRealtime";
+import { useToast } from "../../components/admin/Toast";
 
 function addDays(date: string, amount: number) {
   const value = new Date(`${date}T12:00:00Z`);
@@ -20,6 +21,8 @@ export function AppointmentsPage() {
   const [status, setStatus] = useState("");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const { notify } = useToast();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -39,12 +42,38 @@ export function AppointmentsPage() {
 
   useAdminRealtime(useCallback(() => void load(), [load]));
 
+  async function clearAppointments() {
+    if (!window.confirm("Apagar TODOS os agendamentos? Essa ação não pode ser desfeita.")) return;
+    if (!window.confirm("Confirmação final: todos os horários e históricos serão removidos.")) return;
+
+    setClearing(true);
+    try {
+      const result = await apiRequest<{ deleted: number }>("/admin/appointments", { method: "DELETE" });
+      setAppointments([]);
+      notify(`${result.deleted} agendamento(s) apagado(s).`);
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Erro ao apagar agendamentos.", "error");
+    } finally {
+      setClearing(false);
+    }
+  }
+
   return (
     <div className="space-y-7">
-      <div>
-        <p className="text-[0.62rem] font-semibold uppercase tracking-luxe text-cream">Gestão</p>
-        <h1 className="mt-2 font-display text-4xl text-bone">Agendamentos</h1>
-        <p className="mt-2 text-sm text-mist">Confirme, remarque, conclua e registre pagamentos presenciais.</p>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <p className="text-[0.62rem] font-semibold uppercase tracking-luxe text-cream">Gestão</p>
+          <h1 className="mt-2 font-display text-4xl text-bone">Agendamentos</h1>
+          <p className="mt-2 text-sm text-mist">Confirme, remarque, conclua e registre pagamentos presenciais.</p>
+        </div>
+        <button
+          type="button"
+          disabled={clearing}
+          onClick={() => void clearAppointments()}
+          className="flex items-center justify-center gap-2 border border-red-300/40 px-4 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe text-red-200 transition-colors hover:border-red-300 hover:bg-red-300/10 disabled:opacity-50"
+        >
+          <Trash2 className="h-4 w-4" /> {clearing ? "Apagando..." : "Limpar agendamentos"}
+        </button>
       </div>
 
       <div className="flex flex-col gap-3 border border-white/[0.08] bg-ink-900 p-4 md:flex-row md:items-end">

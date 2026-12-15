@@ -17,6 +17,7 @@ import {
 } from "../controllers/admin-catalog.controller";
 import {
   createAdminAppointment,
+  deleteAllAppointments,
   getAgenda,
   getAppointment,
   getDashboard,
@@ -97,6 +98,7 @@ adminRoutes.get(
   listAppointments,
 );
 adminRoutes.post("/appointments", validate({ body: publicAppointmentSchema }), createAdminAppointment);
+adminRoutes.delete("/appointments", deleteAllAppointments);
 adminRoutes.get("/appointments/:id", validate({ params: idParamSchema }), getAppointment);
 adminRoutes.get(
   "/appointments/:id/whatsapp",

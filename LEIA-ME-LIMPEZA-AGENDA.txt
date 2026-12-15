@@ -1,0 +1,13 @@
+INTERVALO DE 30 MINUTOS + LIMPEZA DA AGENDA
+
+1. Extraia este ZIP na raiz do projeto e substitua os arquivos, incluindo a pasta da migration.
+2. Envie as alterações para o GitHub e publique.
+
+A migration será aplicada no deploy e colocará o intervalo da grade em 30 minutos.
+Depois disso, o intervalo pode ser alterado normalmente em Configurações gerais.
+
+Para apagar os agendamentos:
+Painel > Agendamentos > Limpar agendamentos.
+Serão solicitadas duas confirmações. A ação remove agendamentos e históricos, mas mantém clientes e serviços.
+
+Sobre a duplicidade: o servidor foi testado com reservas seguidas e simultâneas, e somente uma foi aceita. A tela antiga podia mostrar um horário já reservado; a atualização da agenda corrige essa exibição.

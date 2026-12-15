@@ -106,6 +106,12 @@ export const listAppointments = asyncHandler(async (request: Request, response: 
   response.json({ appointments, from, to });
 });
 
+export const deleteAllAppointments = asyncHandler(async (_request: Request, response: Response) => {
+  const result = await prisma.appointment.deleteMany({});
+  emitAdmin("appointment:updated", { allDeleted: true });
+  response.json({ deleted: result.count });
+});
+
 export const getAppointment = asyncHandler(async (request: Request, response: Response) => {
   const appointment = await prisma.appointment.findUnique({
     where: { id: Number(request.params.id) },
