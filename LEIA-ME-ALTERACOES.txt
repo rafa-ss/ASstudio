@@ -1,21 +1,19 @@
 AS STUDIO — ALTERAÇÕES
 
 Conteúdo:
+- Serviços de exemplo removidos do seed: Corte, Barba, Corte + Barba e Acabamento não serão mais recriados nos deploys.
+- Serviços cadastrados pelo painel não são apagados nem recriados pelo seed.
 - Avisos automáticos movidos do dashboard para Configurações > Configurações gerais.
-- Cartão de avisos ajustado para celular.
-- Menu móvel do site e do painel abrindo como painel suspenso abaixo do cabeçalho.
-- Menu com fundo sólido, altura automática e sem rolagem interna.
-- Botão Menu/Fechar visível no cabeçalho.
-- Sem barra de navegação inferior.
+- Menus móveis suspensos abaixo do cabeçalho, com fundo sólido e sem rolagem interna.
 - Zod atualizado para 4.6.7.
 - backend/.env.example com os campos VAPID vazios.
 
 COMO APLICAR
 1. Faça backup ou commit das alterações locais antes de substituir arquivos.
-2. Extraia este ZIP na raiz do clone do ASstudio, onde ficam frontend, backend e package.json.
+2. Extraia este ZIP na raiz do clone do ASstudio.
 3. Permita substituir os arquivos quando o Windows perguntar.
 4. Revise as mudanças no VS Code em Source Control.
-5. No terminal, na raiz do projeto, execute:
+5. No terminal, execute:
 
    npm install --include=dev
    npm install --include=dev --prefix frontend
@@ -25,6 +23,7 @@ COMO APLICAR
 
 6. Para enviar ao GitHub:
 
+   git add database/seeds/seed.ts
    git add frontend/src/components/admin/AdminLayout.tsx
    git add frontend/src/components/admin/PushNotificationsCard.tsx
    git add frontend/src/components/layout/Header.tsx
@@ -32,7 +31,12 @@ COMO APLICAR
    git add frontend/src/pages/admin/SettingsPage.tsx
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Corrige menu suspenso no celular"
+   git commit -m "Remove servicos de exemplo e corrige menu mobile"
    git push origin main
+
+IMPORTANTE
+Os serviços de exemplo que já existem no banco publicado não são apagados pelo código.
+Depois do deploy, abra Serviços no painel e exclua esses cadastros. Se algum possuir
+agendamentos, o sistema não permitirá excluir para preservar o histórico: use Desativar.
 
 Não inclua este ZIP no commit.

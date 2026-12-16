@@ -68,54 +68,6 @@ async function main() {
     });
   }
 
-  const services = [
-    {
-      name: "Corte",
-      slug: "corte",
-      description: "Leitura do seu estilo, caimento e rotina. Do clássico ao contemporâneo, com acabamento preciso.",
-      priceCents: 5000,
-      durationMinutes: 45,
-      sortOrder: 1,
-      imageUrl: "/images/servico-corte.jpg",
-    },
-    {
-      name: "Barba",
-      slug: "barba",
-      description: "Desenho alinhado ao seu rosto, toalha quente e navalha. Cuidado completo para uma barba com presença.",
-      priceCents: 3500,
-      durationMinutes: 30,
-      sortOrder: 2,
-      imageUrl: "/images/servico-barba.jpg",
-    },
-    {
-      name: "Corte + Barba",
-      slug: "corte-barba",
-      description: "O cuidado completo em um único atendimento: corte, barba e acabamento final.",
-      priceCents: 8000,
-      durationMinutes: 75,
-      sortOrder: 3,
-      imageUrl: "/images/servico-acabamento.jpg",
-    },
-    {
-      name: "Acabamento",
-      slug: "acabamento",
-      description: "Contornos, nuca e detalhes finais para manter o visual em dia entre uma visita e outra.",
-      priceCents: 2500,
-      durationMinutes: 20,
-      sortOrder: 4,
-      imageUrl: "/images/servico-acabamento.jpg",
-    },
-  ];
-
-  for (const service of services) {
-    await prisma.service.upsert({
-      where: { slug: service.slug },
-      // Não sobrescreve preços/durações já editados no painel.
-      update: {},
-      create: service,
-    });
-  }
-
   await prisma.schedulingLock.upsert({
     where: { id: 1 },
     update: {},
@@ -200,7 +152,7 @@ async function main() {
     });
   }
 
-  console.log("[seed] Configurações, horários, serviços e conteúdo inicial aplicados.");
+  console.log("[seed] Configurações, horários e conteúdo inicial aplicados.");
 }
 
 main()
