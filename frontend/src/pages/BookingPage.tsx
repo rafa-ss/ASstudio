@@ -19,6 +19,15 @@ interface CreatedAppointment {
 
 const steps = ["Serviço", "Data e horário", "Seus dados", "Confirmação"];
 
+function formatTime(value: string, timezone: string) {
+  return new Intl.DateTimeFormat("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: timezone,
+  }).format(new Date(value));
+}
+
 export function BookingPage() {
   const [searchParams] = useSearchParams();
   const bootstrap = usePublicSettings();
@@ -83,6 +92,7 @@ export function BookingPage() {
   }, [serviceId, date, step]);
 
   const availableSlots = useMemo(() => agenda?.slots.filter((slot) => slot.status === "available") ?? [], [agenda]);
+  const selectedSlot = availableSlots.find((slot) => slot.time === time) ?? null;
 
   async function submit() {
     if (!serviceId || !time) return;
@@ -204,6 +214,13 @@ export function BookingPage() {
               ) : (
                 <p className="py-12 text-center text-sm text-mist">Não há horários disponíveis para esta data.</p>
               )}
+              {selectedSlot && agenda && (
+                <p className="mt-5 border border-cream/20 bg-cream/[0.05] px-4 py-3 text-sm text-bone" aria-live="polite">
+                  Atendimento das <strong className="text-cream-light">{selectedSlot.time}</strong> às{" "}
+                  <strong className="text-cream-light">{formatTime(selectedSlot.endAt, agenda.timezone)}</strong>
+                  {" "}· {service.durationMinutes} min. A disponibilidade considera a duração real do serviço.
+                </p>
+              )}
               <div className="mt-8 flex justify-between">
                 <Button variant="ghost" onClick={() => setStep(1)}>Voltar</Button>
                 <Button size="lg" disabled={!time} onClick={() => setStep(3)}>Informar meus dados <ArrowRight className="h-4 w-4" /></Button>
@@ -241,7 +258,13 @@ export function BookingPage() {
               <h2 className="mt-3 font-display text-3xl text-bone">{service.name}</h2>
               <dl className="mt-5 space-y-3 text-sm">
                 <div className="flex justify-between gap-4"><dt className="text-mist">Data</dt><dd className="text-bone">{formatDate(`${date}T12:00:00Z`)}</dd></div>
-                <div className="flex justify-between gap-4"><dt className="text-mist">Horário</dt><dd className="text-bone">{time}</dd></div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-mist">Horário</dt>
+                  <dd className="text-bone">
+                    {time}
+                    {selectedSlot && agenda ? ` – ${formatTime(selectedSlot.endAt, agenda.timezone)}` : ""}
+                  </dd>
+                </div>
                 <div className="flex justify-between gap-4"><dt className="text-mist">Duração</dt><dd className="text-bone">{service.durationMinutes} min</dd></div>
                 <div className="flex justify-between gap-4 border-t border-white/10 pt-3"><dt className="text-mist">Total</dt><dd className="text-cream-light">{formatMoney(service.priceCents)}</dd></div>
               </dl>

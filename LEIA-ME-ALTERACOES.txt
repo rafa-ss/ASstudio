@@ -1,9 +1,14 @@
 AS STUDIO — ALTERAÇÕES
 
-Conteúdo:
-- Serviços de exemplo removidos do seed: não serão mais recriados nos deploys.
+CONTEÚDO
+- Automação da agenda pela duração real do serviço:
+  * inícios de 30 em 30 minutos;
+  * serviço de 20 minutos às 10:00 termina às 10:20 e libera 10:30;
+  * serviço de 45 ou 50 minutos às 10:00 bloqueia 10:30 e libera 11:00;
+  * o cliente vê o horário inicial e o término antes de confirmar.
 - Seção pública de serviços paginada: 4 por vez no desktop, 2 no tablet e 1 no celular.
-- Setas para avançar/voltar e indicador de página.
+- Setas para navegar entre os demais serviços.
+- Serviços de exemplo removidos do seed: não serão recriados nos deploys.
 - Avisos automáticos movidos para Configurações > Configurações gerais.
 - Menus móveis suspensos, com fundo sólido e sem rolagem interna.
 - Zod atualizado para 4.6.7.
@@ -26,15 +31,30 @@ COMO APLICAR
 
    git add database/seeds/seed.ts
    git add frontend/src/components/home/ServicesSection.tsx
+   git add frontend/src/pages/BookingPage.tsx
    git add frontend/src/components/admin/AdminLayout.tsx
    git add frontend/src/components/admin/PushNotificationsCard.tsx
    git add frontend/src/components/layout/Header.tsx
    git add frontend/src/pages/admin/DashboardPage.tsx
    git add frontend/src/pages/admin/SettingsPage.tsx
+   git add backend/src/services/scheduling.service.ts
+   git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Ajusta servicos e menu mobile"
+   git commit -m "Automatiza agenda pela duracao dos servicos"
    git push origin main
+
+TESTE DA AGENDA
+O teste usa um banco descartável e bloqueia execução em banco sem "test" no nome.
+Em um banco local de teste já migrado:
+
+   ALLOW_SCHEDULING_TEST=1 npm run test:scheduling --prefix backend
+
+No Windows PowerShell:
+
+   $env:ALLOW_SCHEDULING_TEST="1"; npm run test:scheduling --prefix backend
+
+Não execute esse teste no banco de produção: ele limpa os agendamentos do banco indicado.
 
 IMPORTANTE
 Os serviços de exemplo que já existem no banco publicado não são apagados pelo código.
