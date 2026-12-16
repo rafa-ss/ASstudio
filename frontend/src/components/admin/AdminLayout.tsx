@@ -15,8 +15,6 @@ const links = [
   { to: "/admin/configuracoes", label: "Configurações", description: "Avisos, horários e aparência", icon: Settings },
 ];
 
-const mobileLinks = [links[0], links[1], links[2], links[6]];
-
 export function AdminLayout() {
   const [open, setOpen] = useState(false);
   const { logout } = useAuth();
@@ -166,18 +164,18 @@ export function AdminLayout() {
       </div>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-white/[0.07] bg-ink-950/95 px-4 backdrop-blur-xl sm:h-[72px] sm:px-8">
+        <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between gap-3 border-b border-white/[0.07] bg-ink-950/95 px-4 backdrop-blur-xl sm:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              className="flex h-11 shrink-0 items-center gap-2 border border-white/15 px-3 text-bone lg:hidden"
+              className="flex h-12 shrink-0 items-center gap-2 border border-white/15 px-4 text-bone lg:hidden"
               onClick={() => setOpen(true)}
               aria-label="Abrir menu de navegação"
               aria-expanded={open}
               aria-controls="admin-mobile-menu"
             >
               <Menu className="h-5 w-5" />
-              <span className="text-[0.62rem] font-semibold uppercase tracking-luxe">Menu</span>
+              <span className="text-xs font-semibold uppercase tracking-luxe">Menu</span>
             </button>
             <div className="min-w-0">
               <p className="text-[0.55rem] uppercase tracking-luxe text-cream">AS Studio</p>
@@ -195,37 +193,11 @@ export function AdminLayout() {
           </button>
         </header>
 
-        <main className="p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8">
+        <main className="p-4 pb-8 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
 
-      <nav
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-ink-950/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
-        aria-label="Navegação móvel administrativa"
-      >
-        {mobileLinks.map((link) => {
-          const Icon = link.icon;
-          return (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.end}
-              className={({ isActive }) =>
-                cn(
-                  "flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1.5 px-1 py-2 text-center transition-colors",
-                  isActive ? "bg-cream/[0.08] text-cream-light" : "text-mist hover:text-bone",
-                )
-              }
-            >
-              <Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} />
-              <span className="max-w-full text-[0.62rem] font-medium leading-tight">
-                {link.label}
-              </span>
-            </NavLink>
-          );
-        })}
-      </nav>
-    </div>
+</div>
   );
 }
