@@ -1,7 +1,7 @@
 AS STUDIO — ALTERAÇÕES
 
 CONTEÚDO
-- Rodapé com link "GitHub: @rafa-ss" na mesma linha dos direitos reservados.
+- Rodapé com o ícone do GitHub e @rafa-ss na mesma linha dos direitos reservados.
 - Botão Excluir cliente na lista e na ficha do cliente.
   * clientes sem agendamentos podem ser excluídos após confirmação;
   * clientes com histórico não são excluídos, preservando atendimentos e relatórios.
