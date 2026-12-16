@@ -50,6 +50,7 @@ import {
 } from "../controllers/admin-gallery.controller";
 import { receiveImage, validateUploadedImage } from "../middlewares/upload";
 import {
+  deleteCustomer,
   getCustomer,
   listCustomers,
   updateCustomer,
@@ -152,6 +153,7 @@ adminRoutes.delete("/categories/:id", validate({ params: idParamSchema }), delet
 adminRoutes.get("/customers", listCustomers);
 adminRoutes.get("/customers/:id", validate({ params: idParamSchema }), getCustomer);
 adminRoutes.patch("/customers/:id", validate({ params: idParamSchema }), updateCustomer);
+adminRoutes.delete("/customers/:id", validate({ params: idParamSchema }), deleteCustomer);
 
 adminRoutes.get("/settings", getSettingsAdmin);
 adminRoutes.put("/settings", validate({ body: settingsSchema }), updateSettings);

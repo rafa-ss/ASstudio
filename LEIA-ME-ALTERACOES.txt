@@ -1,6 +1,9 @@
 AS STUDIO — ALTERAÇÕES
 
 CONTEÚDO
+- Botão Excluir cliente na lista e na ficha do cliente.
+  * clientes sem agendamentos podem ser excluídos após confirmação;
+  * clientes com histórico não são excluídos, preservando atendimentos e relatórios.
 - Automação da agenda pela duração real do serviço:
   * inícios de 30 em 30 minutos;
   * serviço de 20 minutos às 10:00 termina às 10:20 e libera 10:30;
@@ -35,13 +38,16 @@ COMO APLICAR
    git add frontend/src/components/admin/AdminLayout.tsx
    git add frontend/src/components/admin/PushNotificationsCard.tsx
    git add frontend/src/components/layout/Header.tsx
+   git add frontend/src/pages/admin/CustomersPage.tsx
    git add frontend/src/pages/admin/DashboardPage.tsx
    git add frontend/src/pages/admin/SettingsPage.tsx
+   git add backend/src/controllers/admin-customers.controller.ts
+   git add backend/src/routes/admin.routes.ts
    git add backend/src/services/scheduling.service.ts
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Automatiza agenda pela duracao dos servicos"
+   git commit -m "Adiciona exclusao segura de clientes"
    git push origin main
 
 TESTE DA AGENDA
