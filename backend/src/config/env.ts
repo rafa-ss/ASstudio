@@ -12,6 +12,9 @@ const envSchema = z.object({
   APP_TIMEZONE: z.string().default("America/Belem"),
   DATABASE_URL: z.string().optional(),
   SESSION_SECRET: z.string().optional(),
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default("mailto:admin@example.com"),
 });
 
 const parsed = envSchema.safeParse(process.env);

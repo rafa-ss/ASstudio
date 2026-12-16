@@ -1,0 +1,82 @@
+PWA + NOTIFICAÇÕES PUSH DE NOVOS AGENDAMENTOS
+
+Este pacote inclui também todas as alterações dos pacotes anteriores:
+- confirmação pelo WhatsApp do cliente e conclusão automática;
+- remoção dos controles de pagamento;
+- remoção do botão de WhatsApp da etapa final pública;
+- grade de 30 minutos e limpeza da agenda.
+
+O QUE FOI ADICIONADO
+- Painel instalável como aplicativo (PWA) no PC e no celular.
+- Notificação push quando um cliente solicitar agendamento pelo site.
+- Botão no dashboard para ativar/desativar avisos em cada aparelho.
+- Botão para enviar um aviso de teste aos aparelhos ativados.
+- Banco para guardar as inscrições dos aparelhos.
+- Service worker com abertura do painel ao tocar na notificação.
+
+1. PUBLICAR OS ARQUIVOS
+1. Extraia o ZIP na raiz do projeto e substitua os arquivos.
+2. Instale as dependências e gere o build (o processo de deploy atual pode fazer isso):
+   npm run install:deps
+   npm run build --prefix backend
+   npm run build --prefix frontend
+3. Aplique as migrations no banco:
+   npm run db:deploy --prefix backend
+4. Envie/publique as alterações.
+
+2. CONFIGURAR AS CHAVES VAPID (OBRIGATÓRIO)
+As notificações só funcionam depois desta configuração. As chaves são do seu servidor e não devem ser compartilhadas.
+
+No terminal, dentro da pasta backend, execute:
+   npx web-push generate-vapid-keys
+
+Copie os dois valores gerados para o arquivo backend/.env do ambiente publicado:
+   VAPID_PUBLIC_KEY="cole-a-chave-publica"
+   VAPID_PRIVATE_KEY="cole-a-chave-privada"
+   VAPID_SUBJECT="mailto:seu-email@dominio.com"
+
+Reinicie o servidor Node depois de salvar. Não troque essas chaves depois sem reativar os aparelhos.
+
+Se a hospedagem usar variáveis de ambiente em vez de backend/.env, cadastre as três variáveis no painel da hospedagem.
+
+3. ATIVAR NO PC
+1. Abra o painel publicado pelo Chrome ou Edge.
+2. Use o ícone de instalação na barra de endereço ou o menu Instalar AS Studio.
+3. Abra o painel instalado, entre no dashboard e clique em Ativar neste aparelho.
+4. Autorize as notificações.
+5. Clique em Enviar teste.
+
+4. ATIVAR NO CELULAR
+Android:
+1. Abra o painel no Chrome.
+2. Toque em Instalar app ou Adicionar à tela inicial.
+3. Abra pelo ícone instalado, entre no dashboard e ative os avisos.
+
+iPhone/iPad:
+1. Abra o painel no Safari.
+2. Toque em Compartilhar > Adicionar à Tela de Início.
+3. Abra pelo ícone instalado, entre no dashboard e ative os avisos.
+4. É necessário iOS/iPadOS 16.4 ou superior.
+
+A ativação é individual: repita o processo em cada PC ou celular que deve receber avisos.
+
+COMO FUNCIONA O AVISO
+- Quando um cliente concluir uma solicitação no site, os aparelhos ativados recebem:
+  Novo agendamento — nome, serviço, data e horário.
+- Ao tocar na notificação, o painel de agendamentos é aberto.
+- O botão Enviar teste envia o teste para os aparelhos ativados com o mesmo login administrativo.
+- Se um aparelho parar de receber, abra o painel nele e desative/ative novamente.
+
+LIMITES
+- O som e a vibração são os definidos pelo sistema para notificações.
+- O site não pode garantir alarme contínuo, ignorar o modo silencioso ou forçar volume máximo.
+- Economia de bateria, bloqueio de notificações e falta de internet podem impedir o aviso.
+- A entrega push foi preparada e o serviço foi testado localmente; a entrega real precisa ser validada em cada aparelho após configurar o VAPID e publicar.
+
+TESTES JÁ REALIZADOS
+- Typecheck do backend e do frontend.
+- Builds do backend e do frontend.
+- Migration aplicada no banco local.
+- Service worker e manifest validados.
+- Inscrição/remoção de aparelho e carregamento das chaves VAPID testados.
+- Ainda não foi possível testar a entrega real em um aparelho neste ambiente.

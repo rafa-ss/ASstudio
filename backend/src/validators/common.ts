@@ -56,6 +56,20 @@ export const statusSchema = z.object({
   reason: z.string().max(500).optional(),
 });
 
+export const pushSubscriptionSchema = z.object({
+  subscription: z.object({
+    endpoint: z.string().url().max(2000),
+    keys: z.object({
+      p256dh: z.string().min(1).max(255),
+      auth: z.string().min(1).max(255),
+    }),
+  }),
+});
+
+export const pushUnsubscribeSchema = z.object({
+  endpoint: z.string().url().max(2000),
+});
+
 export const rescheduleSchema = z.object({
   date: dateSchema,
   time: timeSchema,

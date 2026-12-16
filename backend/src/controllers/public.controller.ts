@@ -5,6 +5,7 @@ import { notFound } from "../lib/http-error";
 import { getBusinessHours, getSettings, publicSettings } from "../services/settings.service";
 import { buildAgenda, createAppointment } from "../services/scheduling.service";
 import { emitAdmin } from "../realtime";
+import { notifyNewAppointment } from "../services/push.service";
 
 export const bootstrap = asyncHandler(async (_request: Request, response: Response) => {
   const [settings, hours] = await Promise.all([getSettings(), getBusinessHours()]);
@@ -29,6 +30,9 @@ export const getAvailability = asyncHandler(async (request: Request, response: R
 export const createPublicAppointment = asyncHandler(async (request: Request, response: Response) => {
   const appointment = await createAppointment(request.body);
   emitAdmin("appointment:created", { id: appointment.id, code: appointment.code });
+  void notifyNewAppointment(appointment).catch((error) => {
+    console.error("[push] Falha ao avisar novo agendamento:", error);
+  });
 
   response.status(201).json({
     appointment: {

@@ -33,13 +33,14 @@ enum PostStatus {
 }
 
 model AdminUser {
-  id           Int            @id @default(autoincrement())
-  name         String         @db.VarChar(120)
-  email        String         @unique @db.VarChar(190)
-  passwordHash String         @map("password_hash") @db.VarChar(255)
-  createdAt    DateTime       @default(now()) @map("created_at")
-  updatedAt    DateTime       @updatedAt @map("updated_at")
-  sessions     AdminSession[]
+  id                Int                @id @default(autoincrement())
+  name              String             @db.VarChar(120)
+  email             String             @unique @db.VarChar(190)
+  passwordHash      String             @map("password_hash") @db.VarChar(255)
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  sessions          AdminSession[]
+  pushSubscriptions PushSubscription[]
 
   @@map("admin_users")
 }
@@ -55,6 +56,22 @@ model AdminSession {
   @@index([adminId])
   @@index([expiresAt])
   @@map("admin_sessions")
+}
+
+model PushSubscription {
+  id           Int       @id @default(autoincrement())
+  adminId      Int       @map("admin_id")
+  endpoint     String    @db.Text
+  endpointHash String    @unique @map("endpoint_hash") @db.Char(64)
+  p256dh       String    @db.VarChar(255)
+  auth         String    @db.VarChar(255)
+  userAgent    String?   @map("user_agent") @db.VarChar(500)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  admin        AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+  @@map("push_subscriptions")
 }
 
 model Customer {

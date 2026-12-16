@@ -27,6 +27,12 @@ import {
   updateAppointmentStatus,
 } from "../controllers/admin-appointments.controller";
 import {
+  getPushConfig,
+  subscribePush,
+  testPush,
+  unsubscribePush,
+} from "../controllers/admin-push.controller";
+import {
   createBlockedPeriod,
   deleteBlockedPeriod,
   getSettingsAdmin,
@@ -61,6 +67,8 @@ import {
   loginSchema,
   postSchema,
   publicAppointmentSchema,
+  pushSubscriptionSchema,
+  pushUnsubscribeSchema,
   rescheduleSchema,
   serviceSchema,
   settingsSchema,
@@ -83,6 +91,11 @@ adminRoutes.post("/auth/logout", logout);
 
 adminRoutes.use(requireAdmin);
 adminRoutes.get("/auth/me", me);
+
+adminRoutes.get("/push/config", getPushConfig);
+adminRoutes.post("/push/subscriptions", validate({ body: pushSubscriptionSchema }), subscribePush);
+adminRoutes.delete("/push/subscriptions", validate({ body: pushUnsubscribeSchema }), unsubscribePush);
+adminRoutes.post("/push/test", testPush);
 
 adminRoutes.get("/dashboard", validate({ query: z.object({ date: dateSchema.optional() }) }), getDashboard);
 adminRoutes.get(
