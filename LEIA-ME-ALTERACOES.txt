@@ -3,9 +3,10 @@ AS STUDIO — ALTERAÇÕES
 Conteúdo:
 - Avisos automáticos movidos do dashboard para Configurações > Configurações gerais.
 - Cartão de avisos ajustado para celular.
-- Navegação móvel do painel com atalhos inferiores: Início, Agenda, Agendamentos e Ajustes.
-- Menu lateral do painel rolável, com fechamento ao tocar fora e tecla Escape.
-- Menu móvel do site público com rolagem para não cortar opções.
+- Navegação móvel do painel com atalhos inferiores: Início, Agenda, Agendamentos e Configurações.
+- Topo do painel mostrando a seção atual e botão com a palavra Menu.
+- Menu móvel completo, com descrições para facilitar a localização das seções.
+- Menu móvel do site público com botão identificado e rolagem.
 - Avisos do sistema reposicionados para não cobrir a navegação inferior.
 - Zod atualizado para 4.6.7.
 - backend/.env.example com os campos VAPID vazios.

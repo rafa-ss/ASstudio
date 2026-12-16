@@ -86,12 +86,15 @@ export function Header() {
 
         <button
           type="button"
-          className="grid h-11 w-11 place-items-center border border-white/15 text-bone transition-colors hover:border-cream/60 hover:text-cream-light lg:hidden"
+          className="flex h-11 items-center gap-2 border border-white/15 px-3 text-bone transition-colors hover:border-cream/60 hover:text-cream-light lg:hidden"
           aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <span className="text-[0.62rem] font-semibold uppercase tracking-luxe">
+            {menuOpen ? "Fechar" : "Menu"}
+          </span>
         </button>
       </Container>
 

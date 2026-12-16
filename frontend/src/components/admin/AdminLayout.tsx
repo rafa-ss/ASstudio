@@ -1,31 +1,31 @@
 import { useEffect, useState } from "react";
 import { CalendarClock, CalendarDays, FileText, Globe, LayoutDashboard, LogOut, Menu, Scissors, Settings, Users, X } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { Logo } from "../brand/Logo";
 import { cn } from "../../lib/cn";
 
 const links = [
-  { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
-  { to: "/admin/agenda", label: "Agenda", icon: CalendarClock },
-  { to: "/admin/agendamentos", label: "Agendamentos", icon: CalendarDays },
-  { to: "/admin/servicos", label: "Serviços", icon: Scissors },
-  { to: "/admin/clientes", label: "Clientes", icon: Users },
-  { to: "/admin/blog", label: "Publicações", icon: FileText },
-  { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
+  { to: "/admin", label: "Dashboard", description: "Resumo do dia", icon: LayoutDashboard, end: true },
+  { to: "/admin/agenda", label: "Agenda", description: "Horários e bloqueios", icon: CalendarClock },
+  { to: "/admin/agendamentos", label: "Agendamentos", description: "Consultar e atualizar", icon: CalendarDays },
+  { to: "/admin/servicos", label: "Serviços", description: "Preços e duração", icon: Scissors },
+  { to: "/admin/clientes", label: "Clientes", description: "Cadastro e histórico", icon: Users },
+  { to: "/admin/blog", label: "Publicações", description: "Conteúdos do blog", icon: FileText },
+  { to: "/admin/configuracoes", label: "Configurações", description: "Avisos, horários e aparência", icon: Settings },
 ];
 
-const mobileLinks = [
-  { to: "/admin", label: "Início", icon: LayoutDashboard, end: true },
-  { to: "/admin/agenda", label: "Agenda", icon: CalendarClock },
-  { to: "/admin/agendamentos", label: "Agendamentos", icon: CalendarDays },
-  { to: "/admin/configuracoes", label: "Ajustes", icon: Settings },
-];
+const mobileLinks = [links[0], links[1], links[2], links[6]];
 
 export function AdminLayout() {
   const [open, setOpen] = useState(false);
-  const { admin, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const currentLink = links.find((link) =>
+    link.end ? pathname === link.to : pathname === link.to || pathname.startsWith(`${link.to}/`),
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +49,7 @@ export function AdminLayout() {
     navigate("/admin/login", { replace: true });
   }
 
-  const nav = (
+  const desktopNav = (
     <nav className="flex flex-1 flex-col gap-1" aria-label="Navegação administrativa">
       {links.map((link) => {
         const Icon = link.icon;
@@ -58,10 +58,9 @@ export function AdminLayout() {
             key={link.to}
             to={link.to}
             end={link.end}
-            onClick={() => setOpen(false)}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-3 border-l-2 px-5 py-3.5 text-[0.72rem] font-medium uppercase tracking-[0.14em] transition-colors",
+                "flex items-center gap-3 border-l-2 px-5 py-3 text-[0.72rem] font-medium uppercase tracking-[0.14em] transition-colors",
                 isActive
                   ? "border-cream bg-cream/10 text-cream-light"
                   : "border-transparent text-mist hover:bg-white/[0.03] hover:text-bone",
@@ -83,7 +82,7 @@ export function AdminLayout() {
           <Logo />
           <p className="mt-3 text-[0.58rem] uppercase tracking-luxe text-cream/80">Painel administrativo</p>
         </div>
-        <div className="flex flex-1 flex-col overflow-y-auto py-5">{nav}</div>
+        <div className="flex flex-1 flex-col overflow-y-auto py-5">{desktopNav}</div>
         <div className="border-t border-white/[0.07] p-4">
           <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-2 py-2 text-xs text-mist transition-colors hover:text-cream-light">
             <Globe className="h-4 w-4" /> Ver site público
@@ -93,12 +92,9 @@ export function AdminLayout() {
 
       <div
         className={cn(
-          "fixed inset-0 z-50 bg-ink/75 backdrop-blur-sm transition-opacity lg:hidden",
+          "fixed inset-0 z-50 bg-ink transition-opacity lg:hidden",
           open ? "visible opacity-100" : "invisible opacity-0",
         )}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) setOpen(false);
-        }}
         aria-hidden={!open}
       >
         <div
@@ -106,26 +102,62 @@ export function AdminLayout() {
           role="dialog"
           aria-modal="true"
           aria-label="Menu administrativo"
-          className="flex h-full w-[min(88vw,20rem)] flex-col border-r border-white/10 bg-ink-900 shadow-2xl"
+          className="flex h-full w-full flex-col bg-ink-900"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
-            <Logo />
+          <div className="flex items-center justify-between gap-4 border-b border-white/[0.07] px-5 py-4">
+            <div>
+              <p className="text-[0.58rem] uppercase tracking-luxe text-cream">AS Studio</p>
+              <h2 className="mt-1 font-display text-2xl text-bone">Menu do painel</h2>
+            </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Fechar menu"
-              className="grid h-10 w-10 shrink-0 place-items-center border border-white/15 text-bone"
+              className="grid h-11 w-11 shrink-0 place-items-center border border-white/15 text-bone"
             >
-              <X className="h-4 w-4" />
+              <X className="h-5 w-5" />
             </button>
           </div>
-          <div className="flex flex-1 flex-col overflow-y-auto overscroll-contain py-4">{nav}</div>
+
+          <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-4" aria-label="Navegação móvel completa">
+            <p className="px-2 pb-3 text-xs text-mist">Escolha a seção que deseja abrir.</p>
+            <div className="space-y-2">
+              {links.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    end={link.end}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      cn(
+                        "flex items-center gap-4 border px-4 py-3.5 transition-colors",
+                        isActive
+                          ? "border-cream/50 bg-cream/[0.08] text-cream-light"
+                          : "border-white/[0.08] bg-ink text-bone",
+                      )
+                    }
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center border border-white/10 text-cream">
+                      <Icon className="h-5 w-5" strokeWidth={1.6} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">{link.label}</span>
+                      <span className="mt-0.5 block text-xs text-mist">{link.description}</span>
+                    </span>
+                  </NavLink>
+                );
+              })}
+            </div>
+          </nav>
+
           <div className="border-t border-white/[0.07] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <a
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 px-2 py-2 text-xs text-mist transition-colors hover:text-cream-light"
+              className="flex items-center justify-center gap-2 border border-white/10 px-4 py-3 text-sm text-mist"
             >
               <Globe className="h-4 w-4" /> Ver site público
             </a>
@@ -138,29 +170,28 @@ export function AdminLayout() {
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              className="grid h-10 w-10 shrink-0 place-items-center border border-white/15 text-bone lg:hidden"
+              className="flex h-11 shrink-0 items-center gap-2 border border-white/15 px-3 text-bone lg:hidden"
               onClick={() => setOpen(true)}
-              aria-label="Abrir menu"
+              aria-label="Abrir menu de navegação"
               aria-expanded={open}
               aria-controls="admin-mobile-menu"
             >
               <Menu className="h-5 w-5" />
+              <span className="text-[0.62rem] font-semibold uppercase tracking-luxe">Menu</span>
             </button>
             <div className="min-w-0">
-              <p className="text-[0.58rem] uppercase tracking-luxe text-cream">AS Studio</p>
-              <p className="mt-0.5 truncate text-xs text-mist sm:text-sm">
-                Olá, {admin?.name?.split(" ")[0] || "administrador"}
-              </p>
+              <p className="text-[0.55rem] uppercase tracking-luxe text-cream">AS Studio</p>
+              <p className="mt-0.5 truncate text-sm font-medium text-bone">{currentLink?.label || "Painel"}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleLogout}
             aria-label="Sair do painel"
-            className="flex shrink-0 items-center gap-2 border border-white/15 px-3 py-2.5 text-[0.62rem] font-semibold uppercase tracking-luxe text-mist transition-colors hover:border-red-300/50 hover:text-red-200 sm:px-4"
+            className="flex h-11 shrink-0 items-center gap-2 border border-white/15 px-3 text-mist transition-colors hover:border-red-300/50 hover:text-red-200 sm:px-4"
           >
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden min-[380px]:inline">Sair</span>
+            <LogOut className="h-4 w-4" />
+            <span className="hidden text-[0.62rem] font-semibold uppercase tracking-luxe sm:inline">Sair</span>
           </button>
         </header>
 
@@ -182,13 +213,15 @@ export function AdminLayout() {
               end={link.end}
               className={({ isActive }) =>
                 cn(
-                  "flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[0.55rem] font-medium uppercase tracking-wide transition-colors",
+                  "flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1.5 px-1 py-2 text-center transition-colors",
                   isActive ? "bg-cream/[0.08] text-cream-light" : "text-mist hover:text-bone",
                 )
               }
             >
               <Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} />
-              <span className="w-full truncate text-center">{link.label}</span>
+              <span className="max-w-full text-[0.62rem] font-medium leading-tight">
+                {link.label}
+              </span>
             </NavLink>
           );
         })}
