@@ -1,10 +1,11 @@
 AS STUDIO — ALTERAÇÕES
 
 Conteúdo:
-- Serviços de exemplo removidos do seed: Corte, Barba, Corte + Barba e Acabamento não serão mais recriados nos deploys.
-- Serviços cadastrados pelo painel não são apagados nem recriados pelo seed.
-- Avisos automáticos movidos do dashboard para Configurações > Configurações gerais.
-- Menus móveis suspensos abaixo do cabeçalho, com fundo sólido e sem rolagem interna.
+- Serviços de exemplo removidos do seed: não serão mais recriados nos deploys.
+- Seção pública de serviços paginada: 4 por vez no desktop, 2 no tablet e 1 no celular.
+- Setas para avançar/voltar e indicador de página.
+- Avisos automáticos movidos para Configurações > Configurações gerais.
+- Menus móveis suspensos, com fundo sólido e sem rolagem interna.
 - Zod atualizado para 4.6.7.
 - backend/.env.example com os campos VAPID vazios.
 
@@ -24,6 +25,7 @@ COMO APLICAR
 6. Para enviar ao GitHub:
 
    git add database/seeds/seed.ts
+   git add frontend/src/components/home/ServicesSection.tsx
    git add frontend/src/components/admin/AdminLayout.tsx
    git add frontend/src/components/admin/PushNotificationsCard.tsx
    git add frontend/src/components/layout/Header.tsx
@@ -31,12 +33,12 @@ COMO APLICAR
    git add frontend/src/pages/admin/SettingsPage.tsx
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Remove servicos de exemplo e corrige menu mobile"
+   git commit -m "Ajusta servicos e menu mobile"
    git push origin main
 
 IMPORTANTE
 Os serviços de exemplo que já existem no banco publicado não são apagados pelo código.
 Depois do deploy, abra Serviços no painel e exclua esses cadastros. Se algum possuir
-agendamentos, o sistema não permitirá excluir para preservar o histórico: use Desativar.
+agendamentos, use Desativar para preservar o histórico.
 
 Não inclua este ZIP no commit.
