@@ -3,10 +3,10 @@ AS STUDIO — ALTERAÇÕES
 Conteúdo:
 - Avisos automáticos movidos do dashboard para Configurações > Configurações gerais.
 - Cartão de avisos ajustado para celular.
-- Navegação móvel do painel simplificada: um botão Menu grande no topo, sem barra inferior.
-- Menu do painel em tela cheia, com todas as seções e descrições.
-- Topo do painel mostrando a seção atual.
-- Menu do site público identificado com a palavra Menu e com rolagem.
+- Menu móvel do site e do painel abrindo como painel suspenso abaixo do cabeçalho.
+- Menu com fundo sólido, altura automática e sem rolagem interna.
+- Botão Menu/Fechar visível no cabeçalho.
+- Sem barra de navegação inferior.
 - Zod atualizado para 4.6.7.
 - backend/.env.example com os campos VAPID vazios.
 
@@ -32,7 +32,7 @@ COMO APLICAR
    git add frontend/src/pages/admin/SettingsPage.tsx
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Simplifica menu mobile e move avisos"
+   git commit -m "Corrige menu suspenso no celular"
    git push origin main
 
 Não inclua este ZIP no commit.

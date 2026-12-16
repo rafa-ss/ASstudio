@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, Menu, UserRound, X } from "lucide-react";
+import { Menu, UserRound, X } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { Logo } from "../brand/Logo";
 import { ButtonLink } from "../ui/Button";
@@ -100,42 +100,38 @@ export function Header() {
 
       <div
         className={cn(
-          "fixed inset-x-0 bottom-0 top-[68px] z-40 bg-ink transition-all duration-500 ease-silk lg:hidden",
+          "absolute inset-x-0 top-full z-40 border-b border-white/10 bg-ink-950 shadow-2xl transition-all duration-300 ease-silk lg:hidden",
           menuOpen ? "visible opacity-100" : "invisible opacity-0",
         )}
       >
-        <Container className="flex h-full flex-col justify-between gap-8 overflow-y-auto overscroll-contain py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:py-10">
+        <Container className="py-4">
           <nav className="flex flex-col" aria-label="Navegação móvel">
             {navigation.map((item, index) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="group flex items-baseline gap-4 border-b border-white/[0.07] py-4 sm:gap-5 sm:py-5"
+                className="group flex items-center gap-3 border-b border-white/[0.07] py-2.5"
                 onClick={() => setMenuOpen(false)}
               >
                 <span className="text-[0.58rem] tracking-luxe text-cream/70">0{index + 1}</span>
-                <span className="font-display text-3xl text-bone transition-colors group-hover:text-cream-light sm:text-4xl">{item.label}</span>
+                <span className="font-display text-2xl text-bone transition-colors group-hover:text-cream-light">{item.label}</span>
               </a>
             ))}
           </nav>
-          <div className="space-y-3 sm:space-y-4">
-            <ButtonLink to="/agendamento" size="lg" withArrow className="w-full" onClick={() => setMenuOpen(false)}>
+          <div className="mt-3 grid gap-2">
+            <ButtonLink to="/agendamento" size="md" withArrow className="w-full" onClick={() => setMenuOpen(false)}>
               Agendar horário
             </ButtonLink>
             <ButtonLink
               to="/admin/login"
               variant="outline"
-              size="lg"
+              size="md"
               className="w-full"
               onClick={() => setMenuOpen(false)}
             >
               <UserRound className="h-4 w-4" strokeWidth={1.7} />
               Acesso administrativo
             </ButtonLink>
-            <p className="flex items-center gap-2 text-xs leading-relaxed text-mist">
-              <CalendarDays className="h-4 w-4 shrink-0 text-cream" />
-              Atendimento com hora marcada e pagamento presencial.
-            </p>
           </div>
         </Container>
       </div>
