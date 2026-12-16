@@ -1,0 +1,19 @@
+FAVICON COM A LOGO DO SITE
+
+O QUE FOI ALTERADO
+- A aba do navegador passa a usar a mesma logo enviada em Configurações > Configurações gerais.
+- Se a logo for removida, o favicon volta automaticamente para o ícone padrão do site.
+- A alteração usa o arquivo frontend/src/App.tsx.
+
+COMO PUBLICAR
+1. Extraia este ZIP na raiz do projeto e substitua o arquivo.
+2. Envie para o GitHub/publique normalmente.
+3. Depois de publicar, envie ou confirme a logo no painel e recarregue o site.
+
+OBSERVAÇÃO
+O navegador pode manter o favicon antigo em cache. Se isso acontecer, feche e abra a aba ou force a atualização com Ctrl+F5.
+Em aplicativos PWA já instalados, o sistema operacional também pode manter o ícone antigo em cache.
+
+VALIDAÇÃO
+- Typecheck do frontend concluído.
+- Build de produção do frontend concluído.

@@ -20,6 +20,23 @@ function ThemeController() {
   }, [adminArea, publicData]);
 
   useEffect(() => {
+    const logoUrl = publicData?.settings.logoUrl || "";
+    const href = logoUrl || "/favicon.svg";
+    let icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+
+    if (!icon) {
+      icon = document.createElement("link");
+      icon.rel = "icon";
+      document.head.appendChild(icon);
+    }
+
+    icon.href = href;
+    const pathname = new URL(href, window.location.origin).pathname.toLowerCase();
+    if (pathname.endsWith(".svg")) icon.type = "image/svg+xml";
+    else icon.removeAttribute("type");
+  }, [publicData?.settings.logoUrl]);
+
+  useEffect(() => {
     if (!adminArea) return;
     applyTheme(adminTheme ?? readCachedTheme("admin"), "admin");
   }, [adminArea, adminTheme]);
