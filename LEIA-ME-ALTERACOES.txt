@@ -1,0 +1,33 @@
+AS STUDIO — ALTERAÇÕES
+
+Conteúdo:
+- Avisos automáticos removidos do dashboard.
+- Avisos automáticos adicionados em Configurações > Configurações gerais.
+- Cartão e seção ajustados para celular.
+- Zod atualizado para 4.6.7.
+- backend/.env.example com os campos VAPID vazios.
+
+COMO APLICAR
+1. Feche o VS Code ou faça antes um commit/backup das alterações locais.
+2. Extraia este ZIP na raiz do clone do ASstudio, onde ficam frontend, backend e package.json.
+3. Permita substituir os arquivos quando o Windows perguntar.
+4. Abra o projeto no VS Code e revise as mudanças em Source Control.
+5. No terminal, na raiz do projeto, execute:
+
+   npm install --include=dev
+   npm install --include=dev --prefix frontend
+   npm install --include=dev --prefix backend
+   npm run build
+   npm run lint --prefix frontend
+
+6. Para enviar ao GitHub:
+
+   git add frontend/src/pages/admin/DashboardPage.tsx
+   git add frontend/src/pages/admin/SettingsPage.tsx
+   git add frontend/src/components/admin/PushNotificationsCard.tsx
+   git add backend/package.json backend/package-lock.json
+   git add backend/.env.example
+   git commit -m "Move avisos para configuracoes e melhora layout mobile"
+   git push origin main
+
+Não inclua este ZIP no commit.

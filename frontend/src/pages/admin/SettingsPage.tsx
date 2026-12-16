@@ -7,6 +7,7 @@ import { useToast } from "../../components/admin/Toast";
 import { formatDateTime } from "../../lib/format";
 import { refreshPublicSettings } from "../../hooks/usePublicSettings";
 import { BrandGallerySettings } from "../../components/admin/BrandGallerySettings";
+import { PushNotificationsCard } from "../../components/admin/PushNotificationsCard";
 import { ThemeSettings } from "../../components/admin/ThemeSettings";
 import { applyTheme, themeFromSettings, themeToSettings, type ThemeScope } from "../../theme/theme";
 import { useAuth } from "../../contexts/AuthContext";
@@ -210,7 +211,9 @@ export function SettingsPage() {
         <div className="space-y-8">
           <BrandGallerySettings section="general" settings={settings} onSettingsChange={setSettings} />
 
-          <section className="border border-white/[0.08] bg-ink-900 p-6">
+          <PushNotificationsCard />
+
+          <section className="border border-white/[0.08] bg-ink-900 p-4 sm:p-6">
             <h2 className="font-display text-2xl text-bone">Informações e agendamento</h2>
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {[

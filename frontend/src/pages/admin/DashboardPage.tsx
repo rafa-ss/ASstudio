@@ -21,7 +21,6 @@ import { Button } from "../../components/ui/Button";
 import { formatDate, formatTime, todayISO } from "../../lib/format";
 import { useAdminRealtime } from "../../hooks/useAdminRealtime";
 import { cn } from "../../lib/cn";
-import { PushNotificationsCard } from "../../components/admin/PushNotificationsCard";
 
 function StatCard({
   label,
@@ -193,8 +192,6 @@ export function DashboardPage() {
           {stats.map((stat) => <StatCard key={stat.label} {...stat} />)}
         </div>
       )}
-
-      <PushNotificationsCard />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
         <section className="border border-white/[0.08] bg-ink-900">

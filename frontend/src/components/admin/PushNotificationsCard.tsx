@@ -73,50 +73,57 @@ export function PushNotificationsCard() {
   const unavailable = Boolean(status && (!status.supported || !status.serverEnabled));
 
   return (
-    <section className="border border-cream/25 bg-cream/[0.05] p-5 sm:p-6">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-4">
-          <span className="grid h-11 w-11 shrink-0 place-items-center border border-cream/35 text-cream">
+    <section className="border border-cream/25 bg-cream/[0.05] p-4 sm:p-6">
+      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+          <span className="grid h-10 w-10 shrink-0 place-items-center border border-cream/35 text-cream sm:h-11 sm:w-11">
             {active ? <BellRing className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
           </span>
-          <div>
+          <div className="min-w-0">
             <p className="text-[0.6rem] font-semibold uppercase tracking-luxe text-cream">Avisos automáticos</p>
-            <h2 className="mt-1 font-display text-2xl text-bone">Novos agendamentos neste aparelho</h2>
+            <h2 className="mt-1 font-display text-xl leading-tight text-bone sm:text-2xl">
+              Novos agendamentos neste aparelho
+            </h2>
             <p className="mt-2 max-w-2xl text-xs leading-relaxed text-mist">
               Ative no PC e no celular para receber um aviso quando um cliente solicitar um horário.
               O som e a vibração seguem as configurações do aparelho.
             </p>
             {!loading && status && !status.supported && (
-              <p className="mt-2 text-xs text-amber-200">
+              <p className="mt-2 break-words text-xs leading-relaxed text-amber-200">
                 Este navegador não suporta Web Push. No iPhone, instale o painel na Tela de Início pelo Safari.
               </p>
             )}
             {!loading && status && status.supported && !status.serverEnabled && (
-              <p className="mt-2 text-xs text-amber-200">
+              <p className="mt-2 break-words text-xs leading-relaxed text-amber-200">
                 Falta configurar as chaves VAPID no servidor para liberar os avisos.
               </p>
             )}
             {!loading && status?.permission === "denied" && (
-              <p className="mt-2 text-xs text-amber-200">
+              <p className="mt-2 break-words text-xs leading-relaxed text-amber-200">
                 As notificações estão bloqueadas neste navegador. Libere a permissão nas configurações do site.
               </p>
             )}
           </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap gap-2">
+        <div className="grid w-full grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:flex lg:w-auto lg:shrink-0 lg:flex-wrap">
           {active ? (
             <>
-              <Button size="md" variant="outline" disabled={busy} onClick={test}>
-                <Send className="h-4 w-4" /> Enviar teste
+              <Button size="md" variant="outline" disabled={busy} onClick={test} className="w-full min-w-0 lg:w-auto">
+                <Send className="h-4 w-4 shrink-0" /> Enviar teste
               </Button>
-              <Button size="md" variant="ghost" disabled={busy} onClick={deactivate}>
+              <Button size="md" variant="ghost" disabled={busy} onClick={deactivate} className="w-full min-w-0 lg:w-auto">
                 Desativar
               </Button>
             </>
           ) : (
-            <Button size="md" disabled={busy || loading || unavailable} onClick={activate}>
-              <Bell className="h-4 w-4" /> {busy ? "Ativando..." : "Ativar neste aparelho"}
+            <Button
+              size="md"
+              disabled={busy || loading || unavailable}
+              onClick={activate}
+              className="w-full min-w-0 min-[480px]:col-span-2 lg:w-auto"
+            >
+              <Bell className="h-4 w-4 shrink-0" /> {busy ? "Ativando..." : "Ativar neste aparelho"}
             </Button>
           )}
         </div>
