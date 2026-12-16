@@ -1,6 +1,7 @@
 AS STUDIO — ALTERAÇÕES
 
 CONTEÚDO
+- Rodapé com link "GitHub: @rafa-ss" na mesma linha dos direitos reservados.
 - Botão Excluir cliente na lista e na ficha do cliente.
   * clientes sem agendamentos podem ser excluídos após confirmação;
   * clientes com histórico não são excluídos, preservando atendimentos e relatórios.
@@ -34,6 +35,7 @@ COMO APLICAR
 
    git add database/seeds/seed.ts
    git add frontend/src/components/home/ServicesSection.tsx
+   git add frontend/src/components/layout/Footer.tsx
    git add frontend/src/pages/BookingPage.tsx
    git add frontend/src/components/admin/AdminLayout.tsx
    git add frontend/src/components/admin/PushNotificationsCard.tsx
@@ -47,7 +49,7 @@ COMO APLICAR
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Adiciona exclusao segura de clientes"
+   git commit -m "Atualiza rodape e exclusao de clientes"
    git push origin main
 
 TESTE DA AGENDA

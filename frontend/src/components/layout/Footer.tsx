@@ -80,7 +80,19 @@ export function Footer() {
 
       <div className="border-t border-white/[0.06]">
         <Container className="flex flex-col gap-3 py-6 text-[0.68rem] uppercase tracking-[0.16em] text-mist/70 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {CURRENT_YEAR} AS Studio. Todos os direitos reservados.</p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p>© {CURRENT_YEAR} AS Studio. Todos os direitos reservados.</p>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://github.com/rafa-ss"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-cream-light"
+              aria-label="GitHub de rafa-ss (abre em nova aba)"
+            >
+              GitHub: @rafa-ss
+            </a>
+          </div>
           {import.meta.env.DEV && (
             <p className="flex items-center gap-2" title="Indicador visível apenas em desenvolvimento">
               <span
