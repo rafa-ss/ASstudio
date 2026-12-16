@@ -1,17 +1,20 @@
 AS STUDIO — ALTERAÇÕES
 
 Conteúdo:
-- Avisos automáticos removidos do dashboard.
-- Avisos automáticos adicionados em Configurações > Configurações gerais.
-- Cartão e seção ajustados para celular.
+- Avisos automáticos movidos do dashboard para Configurações > Configurações gerais.
+- Cartão de avisos ajustado para celular.
+- Navegação móvel do painel com atalhos inferiores: Início, Agenda, Agendamentos e Ajustes.
+- Menu lateral do painel rolável, com fechamento ao tocar fora e tecla Escape.
+- Menu móvel do site público com rolagem para não cortar opções.
+- Avisos do sistema reposicionados para não cobrir a navegação inferior.
 - Zod atualizado para 4.6.7.
 - backend/.env.example com os campos VAPID vazios.
 
 COMO APLICAR
-1. Feche o VS Code ou faça antes um commit/backup das alterações locais.
+1. Faça backup ou commit das alterações locais antes de substituir arquivos.
 2. Extraia este ZIP na raiz do clone do ASstudio, onde ficam frontend, backend e package.json.
 3. Permita substituir os arquivos quando o Windows perguntar.
-4. Abra o projeto no VS Code e revise as mudanças em Source Control.
+4. Revise as mudanças no VS Code em Source Control.
 5. No terminal, na raiz do projeto, execute:
 
    npm install --include=dev
@@ -22,12 +25,15 @@ COMO APLICAR
 
 6. Para enviar ao GitHub:
 
+   git add frontend/src/components/admin/AdminLayout.tsx
+   git add frontend/src/components/admin/PushNotificationsCard.tsx
+   git add frontend/src/components/admin/Toast.tsx
+   git add frontend/src/components/layout/Header.tsx
    git add frontend/src/pages/admin/DashboardPage.tsx
    git add frontend/src/pages/admin/SettingsPage.tsx
-   git add frontend/src/components/admin/PushNotificationsCard.tsx
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Move avisos para configuracoes e melhora layout mobile"
+   git commit -m "Move avisos e melhora navegacao mobile"
    git push origin main
 
 Não inclua este ZIP no commit.
