@@ -6,7 +6,7 @@ import { AppointmentDetailsModal } from "../../components/admin/AppointmentDetai
 import { Modal } from "../../components/admin/Modal";
 import { Button } from "../../components/ui/Button";
 import { useToast } from "../../components/admin/Toast";
-import { formatDate, formatTime, todayISO } from "../../lib/format";
+import { formatTime, todayISO } from "../../lib/format";
 import { useAdminRealtime } from "../../hooks/useAdminRealtime";
 import { cn } from "../../lib/cn";
 
@@ -60,7 +60,16 @@ export function AgendaPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [bookingOpen, setBookingOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
-  const [booking, setBooking] = useState({ time: "", name: "", phone: "", notes: "" });
+  const [booking, setBooking] = useState({
+    date: todayISO(),
+    serviceId: 0,
+    time: "",
+    name: "",
+    phone: "",
+    notes: "",
+  });
+  const [bookingAgenda, setBookingAgenda] = useState<Agenda | null>(null);
+  const [loadedBookingKey, setLoadedBookingKey] = useState("");
   const [block, setBlock] = useState({ startDate: date, startTime: "12:00", endDate: date, endTime: "13:00", reason: "" });
   const [saving, setSaving] = useState(false);
   const { notify } = useToast();
@@ -98,6 +107,36 @@ export function AgendaPage() {
     void load();
   }, [load]);
 
+  const bookingQueryKey = `${booking.date}:${booking.serviceId}`;
+  const loadingBookingSlots = bookingOpen && booking.serviceId > 0 && loadedBookingKey !== bookingQueryKey;
+
+  useEffect(() => {
+    if (!bookingOpen || !booking.serviceId || !booking.date) return;
+    let active = true;
+    const requestKey = `${booking.date}:${booking.serviceId}`;
+
+    apiGet<Agenda>(`/admin/agenda?date=${booking.date}&serviceId=${booking.serviceId}`)
+      .then((data) => {
+        if (!active) return;
+        setBookingAgenda(data);
+        setLoadedBookingKey(requestKey);
+        setBooking((current) =>
+          current.time && !data.slots.some((slot) => slot.status === "available" && slot.time === current.time)
+            ? { ...current, time: "" }
+            : current,
+        );
+      })
+      .catch((error) => {
+        if (!active) return;
+        setLoadedBookingKey(requestKey);
+        notify(error instanceof Error ? error.message : "Erro ao consultar horários.", "error");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [bookingOpen, booking.date, booking.serviceId, notify]);
+
   useAdminRealtime(useCallback(() => void load(), [load]));
 
   const grouped = useMemo(() => {
@@ -119,15 +158,33 @@ export function AgendaPage() {
     }
   }
 
+  function openBooking(preselectedTime = "") {
+    const activeServiceId =
+      services.find((service) => service.id === serviceId && service.active)?.id ??
+      services.find((service) => service.active)?.id ??
+      0;
+    setBooking({
+      date,
+      serviceId: activeServiceId,
+      time: preselectedTime,
+      name: "",
+      phone: "",
+      notes: "",
+    });
+    setBookingAgenda(null);
+    setLoadedBookingKey("");
+    setBookingOpen(true);
+  }
+
   async function saveBooking() {
-    if (!serviceId) return;
+    if (!booking.serviceId || !booking.date || !booking.time) return;
     setSaving(true);
     try {
       await apiRequest("/admin/appointments", {
         method: "POST",
         body: {
-          serviceId,
-          date,
+          serviceId: booking.serviceId,
+          date: booking.date,
           time: booking.time,
           customerName: booking.name,
           customerPhone: booking.phone,
@@ -136,10 +193,16 @@ export function AgendaPage() {
       });
       notify("Agendamento criado com sucesso.");
       setBookingOpen(false);
-      setBooking({ time: "", name: "", phone: "", notes: "" });
+      setDate(booking.date);
+      setServiceId(booking.serviceId);
+      setView("day");
+      setBooking({ date: booking.date, serviceId: booking.serviceId, time: "", name: "", phone: "", notes: "" });
       await load();
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao criar agendamento.", "error");
+      setBookingAgenda(null);
+      setLoadedBookingKey("");
+      setBooking((current) => ({ ...current, time: "" }));
     } finally {
       setSaving(false);
     }
@@ -173,6 +236,9 @@ export function AgendaPage() {
     past: agenda?.slots.filter((slot) => slot.status === "past").length ?? 0,
   };
 
+  const availableBookingSlots = bookingAgenda?.slots.filter((slot) => slot.status === "available") ?? [];
+  const activeServices = services.filter((service) => service.active);
+
   return (
     <div className="space-y-7">
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
@@ -185,7 +251,7 @@ export function AgendaPage() {
           <Button size="md" variant="outline" onClick={() => setBlockOpen(true)}>
             <Ban className="h-4 w-4" /> Bloquear horário
           </Button>
-          <Button size="md" onClick={() => { setBooking({ time: "", name: "", phone: "", notes: "" }); setBookingOpen(true); }}>
+          <Button size="md" disabled={!services.some((service) => service.active)} onClick={() => openBooking()}>
             <Plus className="h-4 w-4" /> Novo agendamento
           </Button>
         </div>
@@ -255,8 +321,7 @@ export function AgendaPage() {
                   disabled={slot.status === "blocked" || slot.status === "past"}
                   onClick={() => {
                     if (slot.status === "available") {
-                      setBooking({ time: slot.time, name: "", phone: "", notes: "" });
-                      setBookingOpen(true);
+                      openBooking(slot.time);
                     } else if (slot.appointment) {
                       setSelectedId(slot.appointment.id);
                     }
@@ -329,11 +394,67 @@ export function AgendaPage() {
 
       <Modal open={bookingOpen} title="Novo agendamento" onClose={() => setBookingOpen(false)}>
         <div className="space-y-4">
-          <p className="text-sm text-mist">{formatDate(`${date}T12:00:00Z`)} · {booking.time || "Selecione o horário"}</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Data</span>
+              <input
+                type="date"
+                min={todayISO()}
+                value={booking.date}
+                onChange={(event) => {
+                  setBookingAgenda(null);
+                  setLoadedBookingKey("");
+                  setBooking((current) => ({ ...current, date: event.target.value, time: "" }));
+                }}
+                className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone"
+              />
+            </label>
+            <label className="block">
+              <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Serviço</span>
+              <select
+                value={booking.serviceId || ""}
+                onChange={(event) => {
+                  setBookingAgenda(null);
+                  setLoadedBookingKey("");
+                  setBooking((current) => ({ ...current, serviceId: Number(event.target.value), time: "" }));
+                }}
+                className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone"
+              >
+                {activeServices.map((service) => (
+                  <option key={service.id} value={service.id}>
+                    {service.name} · {service.durationMinutes} min
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
           <label className="block">
-            <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Horário</span>
-            <input type="time" value={booking.time} onChange={(event) => setBooking((current) => ({ ...current, time: event.target.value }))} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone" />
+            <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Horário disponível</span>
+            <select
+              value={booking.time}
+              disabled={loadingBookingSlots || !booking.serviceId}
+              onChange={(event) => setBooking((current) => ({ ...current, time: event.target.value }))}
+              className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone disabled:opacity-60"
+            >
+              <option value="">
+                {loadingBookingSlots
+                  ? "Consultando horários..."
+                  : availableBookingSlots.length
+                    ? "Selecione um horário"
+                    : "Nenhum horário disponível"}
+              </option>
+              {availableBookingSlots.map((slot) => (
+                <option key={slot.time} value={slot.time}>
+                  {slot.time} – {formatTime(slot.endAt)}
+                </option>
+              ))}
+            </select>
           </label>
+
+          {bookingAgenda?.closed && <p className="text-xs text-mist">A barbearia não abre neste dia.</p>}
+          {bookingAgenda?.outsideWindow && <p className="text-xs text-mist">Esta data está fora do limite de agendamento futuro.</p>}
+
           <label className="block">
             <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Nome do cliente</span>
             <input value={booking.name} onChange={(event) => setBooking((current) => ({ ...current, name: event.target.value }))} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone" />
@@ -346,7 +467,19 @@ export function AgendaPage() {
             <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Observações</span>
             <textarea value={booking.notes} onChange={(event) => setBooking((current) => ({ ...current, notes: event.target.value }))} rows={3} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone" />
           </label>
-          <Button className="w-full" disabled={saving || !booking.time || booking.name.length < 2 || booking.phone.length < 10} onClick={saveBooking}>
+          <Button
+            className="w-full"
+            disabled={
+              saving ||
+              loadingBookingSlots ||
+              !booking.serviceId ||
+              !booking.time ||
+              !availableBookingSlots.some((slot) => slot.time === booking.time) ||
+              booking.name.trim().length < 2 ||
+              booking.phone.replace(/\D/g, "").length < 10
+            }
+            onClick={saveBooking}
+          >
             {saving ? "Salvando..." : "Criar agendamento"}
           </Button>
         </div>

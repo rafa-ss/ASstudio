@@ -1,6 +1,13 @@
 AS STUDIO — ALTERAÇÕES
 
 CONTEÚDO
+- Novo agendamento no admin:
+  * permite escolher a data dentro do próprio formulário, inclusive dias futuros;
+  * permite escolher o serviço;
+  * o seletor de horários mostra somente os horários disponíveis;
+  * cada opção mostra o início e o término;
+  * ao trocar data ou serviço, os horários são consultados novamente;
+  * útil para reservas feitas por telefone pela atendente.
 - Aba Serviços do admin:
   * um serviço por linha, com imagem, descrição, preço e ações no mesmo card;
   * upload de imagem pelo dispositivo, sem precisar informar URL;
@@ -48,6 +55,7 @@ COMO APLICAR
    git add frontend/src/components/home/ServicesSection.tsx
    git add frontend/src/components/layout/Footer.tsx
    git add frontend/src/pages/BookingPage.tsx
+   git add frontend/src/pages/admin/AgendaPage.tsx
    git add frontend/src/pages/admin/ServicesPage.tsx
    git add frontend/src/pages/admin/PostsPage.tsx
    git add frontend/src/components/admin/AdminLayout.tsx
@@ -64,7 +72,7 @@ COMO APLICAR
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Permite upload de imagens em servicos e publicacoes"
+   git commit -m "Facilita agendamento manual por data e horario"
    git push origin main
 
 TESTE DA AGENDA
