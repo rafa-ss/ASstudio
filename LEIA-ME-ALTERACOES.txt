@@ -1,10 +1,13 @@
 AS STUDIO — ALTERAÇÕES
 
 CONTEÚDO
-- Aba Serviços do admin organizada com um serviço por linha.
-  * card largo com imagem, duração, nome, descrição, quantidade de agendamentos,
-    preço e ações no mesmo cartão;
-  * no celular, o conteúdo se organiza verticalmente.
+- Aba Serviços do admin:
+  * um serviço por linha, com imagem, descrição, preço e ações no mesmo card;
+  * upload de imagem pelo dispositivo, sem precisar informar URL;
+  * pré-visualização, botão Trocar imagem e Remover imagem;
+  * aceita JPG, PNG e WebP de até 5 MB;
+  * o upload acontece ao salvar o serviço;
+  * ao substituir ou excluir a imagem, o arquivo antigo é removido se não estiver em uso.
 - Rodapé com o ícone do GitHub e @rafa-ss na mesma linha dos direitos reservados.
 - Botão Excluir cliente na lista e na ficha do cliente.
   * clientes sem agendamentos podem ser excluídos após confirmação;
@@ -48,13 +51,15 @@ COMO APLICAR
    git add frontend/src/pages/admin/CustomersPage.tsx
    git add frontend/src/pages/admin/DashboardPage.tsx
    git add frontend/src/pages/admin/SettingsPage.tsx
+   git add backend/src/controllers/admin-catalog.controller.ts
    git add backend/src/controllers/admin-customers.controller.ts
    git add backend/src/routes/admin.routes.ts
+   git add backend/src/services/media.service.ts
    git add backend/src/services/scheduling.service.ts
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Organiza servicos do admin em lista"
+   git commit -m "Permite upload de imagens dos servicos"
    git push origin main
 
 TESTE DA AGENDA

@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/async-handler";
 import { conflict, notFound } from "../lib/http-error";
 import { slugify } from "../validators/common";
+import { removeUploadedImageIfUnused } from "../services/media.service";
 
 async function uniqueServiceSlug(base: string, ignoreId?: number) {
   const root = slugify(base) || "servico";
@@ -70,6 +71,9 @@ export const updateService = asyncHandler(async (request: Request, response: Res
       sortOrder: body.sortOrder,
     },
   });
+  if (current.imageUrl && current.imageUrl !== service.imageUrl) {
+    await removeUploadedImageIfUnused(current.imageUrl);
+  }
   response.json({ service });
 });
 
@@ -84,6 +88,7 @@ export const deleteService = asyncHandler(async (request: Request, response: Res
     throw conflict("Este serviço possui agendamentos. Desative-o para preservar o histórico.");
   }
   await prisma.service.delete({ where: { id } });
+  if (service.imageUrl) await removeUploadedImageIfUnused(service.imageUrl);
   response.status(204).end();
 });
 
