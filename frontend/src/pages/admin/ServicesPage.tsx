@@ -103,22 +103,38 @@ export function ServicesPage() {
         <Button onClick={openCreate}><Plus className="h-4 w-4" /> Novo serviço</Button>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div className="grid gap-4">
         {services.map((service) => (
-          <article key={service.id} className={`border bg-ink-900 p-4 ${service.active ? "border-white/[0.08]" : "border-white/[0.05] opacity-60"}`}>
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[0.55rem] uppercase tracking-luxe text-cream">{service.durationMinutes} minutos</p>
-                <h2 className="mt-1.5 break-words font-display text-2xl leading-tight text-bone">{service.name}</h2>
-              </div>
-              <p className="shrink-0 font-display text-xl text-cream-light">{formatMoney(service.priceCents)}</p>
+          <article
+            key={service.id}
+            className={`flex flex-col gap-5 border bg-ink-900 p-5 sm:flex-row sm:items-center ${
+              service.active ? "border-white/[0.08]" : "border-white/[0.05] opacity-60"
+            }`}
+          >
+            <div className="h-32 w-full shrink-0 overflow-hidden bg-ink-700 sm:h-24 sm:w-32">
+              {service.imageUrl ? (
+                <img src={service.imageUrl} alt={service.name} className="h-full w-full object-cover" />
+              ) : (
+                <div className="grid h-full place-items-center text-[0.58rem] uppercase tracking-luxe text-mist">Sem imagem</div>
+              )}
             </div>
-            <p className="mt-3 min-h-14 text-xs leading-relaxed text-mist">{service.description}</p>
-            <p className="mt-2 text-[0.55rem] uppercase tracking-luxe text-mist/70">{service._count?.appointments ?? 0} agendamento(s)</p>
-            <div className="mt-4 flex flex-wrap gap-1.5 border-t border-white/[0.07] pt-3">
-              <Button size="sm" variant="outline" onClick={() => openEdit(service)}><Pencil className="h-3 w-3" /> Editar</Button>
-              <Button size="sm" variant="ghost" onClick={() => toggle(service)}>{service.active ? "Desativar" : "Ativar"}</Button>
-              <Button size="sm" variant="ghost" onClick={() => remove(service)}><Trash2 className="h-3 w-3" /> Excluir</Button>
+
+            <div className="min-w-0 flex-1">
+              <p className="text-[0.58rem] uppercase tracking-luxe text-cream">{service.durationMinutes} minutos</p>
+              <h2 className="mt-2 font-display text-3xl text-bone">{service.name}</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-relaxed text-mist">{service.description}</p>
+              <p className="mt-2 text-[0.6rem] uppercase tracking-luxe text-mist/70">
+                {service._count?.appointments ?? 0} agendamento(s)
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-4 sm:items-end">
+              <p className="font-display text-2xl text-cream-light">{formatMoney(service.priceCents)}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button size="md" variant="outline" onClick={() => openEdit(service)}><Pencil className="h-3.5 w-3.5" /> Editar</Button>
+                <Button size="md" variant="ghost" onClick={() => toggle(service)}>{service.active ? "Desativar" : "Ativar"}</Button>
+                <Button size="md" variant="ghost" onClick={() => remove(service)}><Trash2 className="h-3.5 w-3.5" /> Excluir</Button>
+              </div>
             </div>
           </article>
         ))}

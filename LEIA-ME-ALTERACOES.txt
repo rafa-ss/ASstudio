@@ -1,9 +1,10 @@
 AS STUDIO — ALTERAÇÕES
 
 CONTEÚDO
-- Aba Serviços do admin com cinco cards por linha em telas grandes.
-  * cards, textos e botões mais compactos;
-  * três colunas em telas médias, duas em tablets e uma no celular.
+- Aba Serviços do admin organizada com um serviço por linha.
+  * card largo com imagem, duração, nome, descrição, quantidade de agendamentos,
+    preço e ações no mesmo cartão;
+  * no celular, o conteúdo se organiza verticalmente.
 - Rodapé com o ícone do GitHub e @rafa-ss na mesma linha dos direitos reservados.
 - Botão Excluir cliente na lista e na ficha do cliente.
   * clientes sem agendamentos podem ser excluídos após confirmação;
@@ -39,7 +40,6 @@ COMO APLICAR
    git add database/seeds/seed.ts
    git add frontend/src/components/home/ServicesSection.tsx
    git add frontend/src/components/layout/Footer.tsx
-   git add frontend/src/components/ui/Button.tsx
    git add frontend/src/pages/BookingPage.tsx
    git add frontend/src/pages/admin/ServicesPage.tsx
    git add frontend/src/components/admin/AdminLayout.tsx
@@ -54,7 +54,7 @@ COMO APLICAR
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Compacta cards de servicos no admin"
+   git commit -m "Organiza servicos do admin em lista"
    git push origin main
 
 TESTE DA AGENDA
