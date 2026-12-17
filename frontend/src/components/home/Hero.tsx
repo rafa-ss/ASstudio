@@ -51,14 +51,14 @@ export function Hero() {
           <div className="absolute -inset-4 border border-cream/15" />
           <div className="relative aspect-[4/5] overflow-hidden border border-cream/30 bg-ink-800 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.85)]">
             <img
-              src="/images/hero-conceito.jpg"
-              alt="Imagem conceitual de uma barbearia premium em preto e creme"
+              src="/images/hero-principal.jpg"
+              alt="Imagem principal da AS Studio Barbearia"
               fetchPriority="high"
               className="h-full w-full object-cover object-center"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-ink/10" />
             <span className="absolute right-4 top-4 border border-white/20 bg-ink/70 px-3 py-1.5 text-[0.52rem] uppercase tracking-luxe text-bone/80 backdrop-blur-sm">
-              Imagem conceitual
+              AS Studio
             </span>
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
               <span className="text-[0.58rem] font-semibold uppercase tracking-luxe text-cream-light">A nossa essência</span>

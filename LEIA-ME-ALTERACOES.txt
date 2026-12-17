@@ -1,12 +1,19 @@
 AS STUDIO — ALTERAÇÕES
 
 CONTEÚDO
+- Página pública:
+  * a foto enviada substitui a primeira imagem do site (bloco principal/Hero);
+  * imagem otimizada para 1200x1600 e salva em frontend/public/images/hero-principal.jpg.
+- Agenda administrativa:
+  * filtro de serviços com a opção "Todos os serviços";
+  * ao selecionar essa opção, o dia mostra todos os agendamentos, com horário,
+    cliente, serviço e status, independentemente do serviço;
+  * o filtro continua permitindo escolher um serviço específico para ver a grade.
 - Novo agendamento no admin:
-  * permite escolher a data dentro do próprio formulário, inclusive dias futuros;
+  * permite escolher data, inclusive dias futuros;
   * permite escolher o serviço;
   * o seletor de horários mostra somente os horários disponíveis;
   * cada opção mostra o início e o término;
-  * ao trocar data ou serviço, os horários são consultados novamente;
   * útil para reservas feitas por telefone pela atendente.
 - Aba Serviços do admin:
   * um serviço por linha, com imagem, descrição, preço e ações no mesmo card;
@@ -52,6 +59,8 @@ COMO APLICAR
 6. Para enviar ao GitHub:
 
    git add database/seeds/seed.ts
+   git add frontend/public/images/hero-principal.jpg
+   git add frontend/src/components/home/Hero.tsx
    git add frontend/src/components/home/ServicesSection.tsx
    git add frontend/src/components/layout/Footer.tsx
    git add frontend/src/pages/BookingPage.tsx
@@ -72,7 +81,7 @@ COMO APLICAR
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Facilita agendamento manual por data e horario"
+   git commit -m "Atualiza imagem principal e filtro da agenda"
    git push origin main
 
 TESTE DA AGENDA

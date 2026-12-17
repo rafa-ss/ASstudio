@@ -3,6 +3,7 @@ import { Ban, CalendarDays, ChevronLeft, ChevronRight, Plus, RefreshCw } from "l
 import { apiGet, apiRequest } from "../../services/api";
 import type { Agenda, Appointment, Service } from "../../types/domain";
 import { AppointmentDetailsModal } from "../../components/admin/AppointmentDetailsModal";
+import { AppointmentBadge } from "../../components/admin/StatusBadge";
 import { Modal } from "../../components/admin/Modal";
 import { Button } from "../../components/ui/Button";
 import { useToast } from "../../components/admin/Toast";
@@ -53,7 +54,7 @@ export function AgendaPage() {
   const [view, setView] = useState<View>("day");
   const [date, setDate] = useState(todayISO());
   const [services, setServices] = useState<Service[]>([]);
-  const [serviceId, setServiceId] = useState<number | null>(null);
+  const [serviceId, setServiceId] = useState<number | "all" | null>(null);
   const [agenda, setAgenda] = useState<Agenda | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -78,14 +79,15 @@ export function AgendaPage() {
     if (!serviceId) return;
     setLoading(true);
     try {
-      if (view === "day") {
+      if (view === "day" && serviceId !== "all") {
         const data = await apiGet<Agenda>(`/admin/agenda?date=${date}&serviceId=${serviceId}`);
         setAgenda(data);
       } else {
-        const from = view === "week" ? startOfWeek(date) : monthDays(date)[0];
-        const to = view === "week" ? addDays(startOfWeek(date), 6) : monthDays(date)[41];
+        const from = view === "day" ? date : view === "week" ? startOfWeek(date) : monthDays(date)[0];
+        const to = view === "day" ? date : view === "week" ? addDays(startOfWeek(date), 6) : monthDays(date)[41];
         const data = await apiGet<{ appointments: Appointment[] }>(`/admin/appointments?from=${from}&to=${to}`);
         setAppointments(data.appointments);
+        if (view === "day") setAgenda(null);
       }
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao carregar agenda.", "error");
@@ -283,7 +285,12 @@ export function AgendaPage() {
         {view === "day" && (
           <label className="flex items-center gap-3 text-xs text-mist">
             Serviço
-            <select value={serviceId ?? ""} onChange={(event) => setServiceId(Number(event.target.value))} className="h-10 min-w-44 border border-white/15 bg-ink px-3 text-sm text-bone">
+            <select
+              value={serviceId ?? ""}
+              onChange={(event) => setServiceId(event.target.value === "all" ? "all" : Number(event.target.value))}
+              className="h-10 min-w-44 border border-white/15 bg-ink px-3 text-sm text-bone"
+            >
+              <option value="all">Todos os serviços</option>
               {services.map((service) => (
                 <option key={service.id} value={service.id}>{service.name} · {service.durationMinutes} min</option>
               ))}
@@ -292,7 +299,41 @@ export function AgendaPage() {
         )}
       </div>
 
-      {view === "day" && (
+      {view === "day" && serviceId === "all" && (
+        <div className="border border-white/[0.08] bg-ink-900">
+          <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4">
+            <div>
+              <p className="text-[0.58rem] uppercase tracking-luxe text-cream">Todos os serviços</p>
+              <h2 className="mt-1 font-display text-2xl text-bone">Agendamentos do dia</h2>
+            </div>
+            <p className="text-xs text-mist">{loading ? "Carregando..." : `${appointments.length} registro(s)`}</p>
+          </div>
+          <div className="divide-y divide-white/[0.06]">
+            {appointments.map((appointment) => (
+              <button
+                key={appointment.id}
+                type="button"
+                onClick={() => setSelectedId(appointment.id)}
+                className="flex w-full flex-col gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.025] sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p className="font-display text-2xl text-bone">
+                    {formatTime(appointment.startAt)} — {formatTime(appointment.endAt)}
+                  </p>
+                  <p className="mt-1 text-sm text-bone">{appointment.customer.name}</p>
+                  <p className="mt-1 text-xs text-mist">{appointment.service.name}</p>
+                </div>
+                <AppointmentBadge status={appointment.status} />
+              </button>
+            ))}
+            {!appointments.length && !loading && (
+              <p className="px-5 py-12 text-center text-sm text-mist">Nenhum agendamento nesta data.</p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {view === "day" && serviceId !== "all" && (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
