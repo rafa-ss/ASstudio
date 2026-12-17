@@ -4,10 +4,14 @@ CONTEÚDO
 - Aba Serviços do admin:
   * um serviço por linha, com imagem, descrição, preço e ações no mesmo card;
   * upload de imagem pelo dispositivo, sem precisar informar URL;
-  * pré-visualização, botão Trocar imagem e Remover imagem;
-  * aceita JPG, PNG e WebP de até 5 MB;
-  * o upload acontece ao salvar o serviço;
-  * ao substituir ou excluir a imagem, o arquivo antigo é removido se não estiver em uso.
+  * pré-visualização, botões Trocar imagem e Remover imagem.
+- Edição de publicações:
+  * upload da imagem de capa pelo dispositivo, sem precisar informar URL;
+  * pré-visualização, botões Trocar imagem e Remover imagem;
+  * o upload acontece ao salvar a publicação.
+- Uploads de serviços e publicações:
+  * aceitam JPG, PNG e WebP de até 5 MB;
+  * ao substituir ou excluir, o arquivo antigo é removido se não estiver em uso.
 - Rodapé com o ícone do GitHub e @rafa-ss na mesma linha dos direitos reservados.
 - Botão Excluir cliente na lista e na ficha do cliente.
   * clientes sem agendamentos podem ser excluídos após confirmação;
@@ -45,6 +49,7 @@ COMO APLICAR
    git add frontend/src/components/layout/Footer.tsx
    git add frontend/src/pages/BookingPage.tsx
    git add frontend/src/pages/admin/ServicesPage.tsx
+   git add frontend/src/pages/admin/PostsPage.tsx
    git add frontend/src/components/admin/AdminLayout.tsx
    git add frontend/src/components/admin/PushNotificationsCard.tsx
    git add frontend/src/components/layout/Header.tsx
@@ -59,7 +64,7 @@ COMO APLICAR
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Permite upload de imagens dos servicos"
+   git commit -m "Permite upload de imagens em servicos e publicacoes"
    git push origin main
 
 TESTE DA AGENDA

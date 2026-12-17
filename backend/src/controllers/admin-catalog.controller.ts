@@ -161,6 +161,9 @@ export const updatePost = asyncHandler(async (request: Request, response: Respon
             : undefined,
     },
   });
+  if (current.coverImageUrl && current.coverImageUrl !== post.coverImageUrl) {
+    await removeUploadedImageIfUnused(current.coverImageUrl);
+  }
   response.json({ post });
 });
 
@@ -169,6 +172,7 @@ export const deletePost = asyncHandler(async (request: Request, response: Respon
   const post = await prisma.blogPost.findUnique({ where: { id } });
   if (!post) throw notFound("Artigo não encontrado.");
   await prisma.blogPost.delete({ where: { id } });
+  if (post.coverImageUrl) await removeUploadedImageIfUnused(post.coverImageUrl);
   response.status(204).end();
 });
 

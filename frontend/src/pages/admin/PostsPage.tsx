@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
-import { apiGet, apiRequest } from "../../services/api";
+import { ImagePlus, Plus, Trash2 } from "lucide-react";
+import { apiGet, apiRequest, apiUpload } from "../../services/api";
 import type { BlogCategory, BlogPost } from "../../types/domain";
 import { Modal } from "../../components/admin/Modal";
 import { Button } from "../../components/ui/Button";
@@ -18,6 +18,14 @@ const emptyForm = {
   seoDescription: "",
 };
 
+function validateImage(file: File) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return "Use uma imagem JPG, PNG ou WebP.";
+  }
+  if (file.size > 5 * 1024 * 1024) return "A imagem deve ter no máximo 5 MB.";
+  return "";
+}
+
 export function PostsPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [categories, setCategories] = useState<BlogCategory[]>([]);
@@ -27,8 +35,16 @@ export function PostsPage() {
   const [editing, setEditing] = useState<BlogPost | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [newCategory, setNewCategory] = useState("");
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
+  const [coverImagePreview, setCoverImagePreview] = useState("");
   const [saving, setSaving] = useState(false);
   const { notify } = useToast();
+
+  useEffect(() => {
+    return () => {
+      if (coverImagePreview.startsWith("blob:")) URL.revokeObjectURL(coverImagePreview);
+    };
+  }, [coverImagePreview]);
 
   const load = useCallback(async () => {
     const params = new URLSearchParams();
@@ -49,7 +65,31 @@ export function PostsPage() {
   function openCreate() {
     setEditing(null);
     setForm(emptyForm);
+    setCoverImageFile(null);
+    setCoverImagePreview("");
     setOpen(true);
+  }
+
+  function closeEditor() {
+    setOpen(false);
+    setCoverImageFile(null);
+    setCoverImagePreview("");
+  }
+
+  function selectCoverImage(file: File) {
+    const validation = validateImage(file);
+    if (validation) {
+      notify(validation, "error");
+      return;
+    }
+    setCoverImageFile(file);
+    setCoverImagePreview(URL.createObjectURL(file));
+  }
+
+  function removeCoverImage() {
+    setCoverImageFile(null);
+    setCoverImagePreview("");
+    setForm((current) => ({ ...current, coverImageUrl: "" }));
   }
 
   function openEdit(post: BlogPost) {
@@ -64,24 +104,34 @@ export function PostsPage() {
       seoTitle: post.seoTitle ?? "",
       seoDescription: post.seoDescription ?? "",
     });
+    setCoverImageFile(null);
+    setCoverImagePreview(post.coverImageUrl ?? "");
     setOpen(true);
   }
 
   async function save() {
     setSaving(true);
     try {
+      let coverImageUrl = form.coverImageUrl;
+      if (coverImageFile) {
+        const upload = new FormData();
+        upload.append("image", coverImageFile);
+        const uploaded = await apiUpload<{ url: string }>("/admin/uploads/image", upload);
+        coverImageUrl = uploaded.url;
+      }
+
       const body = {
         ...form,
         categoryId: form.categoryId ? Number(form.categoryId) : null,
         excerpt: form.excerpt || null,
-        coverImageUrl: form.coverImageUrl || null,
+        coverImageUrl: coverImageUrl || null,
         seoTitle: form.seoTitle || null,
         seoDescription: form.seoDescription || null,
       };
       if (editing) await apiRequest(`/admin/posts/${editing.id}`, { method: "PATCH", body });
       else await apiRequest("/admin/posts", { method: "POST", body });
       notify(editing ? "Publicação atualizada." : "Publicação criada.");
-      setOpen(false);
+      closeEditor();
       await load();
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao salvar publicação.", "error");
@@ -187,7 +237,7 @@ export function PostsPage() {
         </aside>
       </div>
 
-      <Modal open={open} title={editing ? "Editar publicação" : "Nova publicação"} onClose={() => setOpen(false)} size="xl">
+      <Modal open={open} title={editing ? "Editar publicação" : "Nova publicação"} onClose={closeEditor} size="xl">
         <div className="space-y-4">
           <label className="block">
             <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Título</span>
@@ -202,10 +252,48 @@ export function PostsPage() {
             <textarea value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} rows={12} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm leading-relaxed text-bone" placeholder="Escreva o artigo. Separe parágrafos com uma linha em branco." />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block">
-              <span className="text-[0.6rem] uppercase tracking-luxe text-mist">URL da imagem de capa</span>
-              <input value={form.coverImageUrl} onChange={(event) => setForm({ ...form, coverImageUrl: event.target.value })} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone" />
-            </label>
+            <div className="sm:col-span-2">
+              <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Imagem de capa</span>
+              <div className="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="grid h-32 w-full shrink-0 place-items-center overflow-hidden border border-white/10 bg-ink sm:w-52">
+                  {coverImagePreview ? (
+                    <img src={coverImagePreview} alt="Pré-visualização da capa" className="h-full w-full object-cover" />
+                  ) : (
+                    <span className="px-3 text-center text-xs text-mist">Nenhuma imagem</span>
+                  )}
+                </div>
+                <div>
+                  <input
+                    id="post-cover-upload"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) selectCoverImage(file);
+                      event.target.value = "";
+                    }}
+                  />
+                  <label
+                    htmlFor="post-cover-upload"
+                    className="inline-flex cursor-pointer items-center gap-2 border border-cream/50 px-4 py-2.5 text-[0.65rem] font-semibold uppercase tracking-luxe text-cream-light transition-colors hover:border-cream hover:bg-cream/10"
+                  >
+                    <ImagePlus className="h-4 w-4" />
+                    {coverImagePreview ? "Trocar imagem" : "Enviar imagem"}
+                  </label>
+                  <p className="mt-2 text-xs leading-relaxed text-mist">JPG, PNG ou WebP de até 5 MB.</p>
+                  {coverImagePreview && (
+                    <button
+                      type="button"
+                      onClick={removeCoverImage}
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs text-mist transition-colors hover:text-red-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Remover imagem
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
             <label className="block">
               <span className="text-[0.6rem] uppercase tracking-luxe text-mist">Categoria</span>
               <select value={form.categoryId} onChange={(event) => setForm({ ...form, categoryId: event.target.value })} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone">
@@ -230,7 +318,7 @@ export function PostsPage() {
             <textarea value={form.seoDescription} onChange={(event) => setForm({ ...form, seoDescription: event.target.value })} rows={2} className="mt-2 w-full border border-white/15 bg-ink px-3 py-2.5 text-sm text-bone" />
           </label>
           <Button className="w-full" disabled={saving || form.title.length < 3 || form.content.length < 10} onClick={save}>
-            {saving ? "Salvando..." : "Salvar publicação"}
+            {saving ? (coverImageFile ? "Enviando imagem..." : "Salvando...") : "Salvar publicação"}
           </Button>
         </div>
       </Modal>
