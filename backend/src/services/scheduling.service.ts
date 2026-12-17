@@ -170,6 +170,173 @@ export async function buildAgenda(input: BuildAgendaInput) {
   return { ...empty, slots };
 }
 
+export interface GeneralAgendaSlot extends AgendaSlot {
+  availableServiceIds?: number[];
+}
+
+interface BuildGeneralAgendaInput {
+  date: string;
+  includeUnavailable?: boolean;
+  db?: Database;
+}
+
+export async function buildGeneralAgenda(input: BuildGeneralAgendaInput) {
+  const db = input.db ?? prisma;
+  const settings = await getSettingsFrom(db);
+  const zone = settings.timezone || "America/Belem";
+  const day = validDate(input.date, zone);
+  const interval = Math.max(5, settingNumber(settings, "slot_interval_minutes", 30));
+  const minAdvance = Math.max(0, settingNumber(settings, "min_advance_minutes", 60));
+  const maxAdvanceDays = Math.max(1, settingNumber(settings, "max_advance_days", 30));
+
+  const [services, hours] = await Promise.all([
+    db.service.findMany({
+      where: { active: true },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    }),
+    db.businessHour.findMany({ orderBy: { weekday: "asc" } }),
+  ]);
+
+  const weekday = day.weekday % 7;
+  const businessHour = hours.find((item) => item.weekday === weekday);
+  const empty = {
+    date: input.date,
+    timezone: zone,
+    service: { id: 0, name: "Todos os serviços", durationMinutes: 0, priceCents: 0 },
+    closed: !businessHour?.isOpen,
+    outsideWindow: false,
+    slots: [] as GeneralAgendaSlot[],
+  };
+
+  if (!businessHour?.isOpen || services.length === 0) return empty;
+
+  const now = DateTime.utc();
+  const localNow = now.setZone(zone);
+  const earliest = now.plus({ minutes: minAdvance });
+  const latest = localNow.plus({ days: maxAdvanceDays }).endOf("day");
+
+  if (day.startOf("day") > latest) {
+    return { ...empty, outsideWindow: true };
+  }
+
+  const dayStartUtc = day.startOf("day").toUTC().toJSDate();
+  const dayEndUtc = day.endOf("day").toUTC().toJSDate();
+  const [appointments, blockedPeriods] = await Promise.all([
+    db.appointment.findMany({
+      where: {
+        status: { in: OCCUPYING_STATUSES },
+        startAt: { lt: dayEndUtc },
+        endAt: { gt: dayStartUtc },
+      },
+      include: { customer: true, service: true },
+    }),
+    db.blockedPeriod.findMany({
+      where: { startAt: { lt: dayEndUtc }, endAt: { gt: dayStartUtc } },
+    }),
+  ]);
+
+  const openMinutes = toMinutes(businessHour.opensAt);
+  const closeMinutes = toMinutes(businessHour.closesAt);
+  const breakStart = businessHour.breakStart ? toMinutes(businessHour.breakStart) : null;
+  const breakEnd = businessHour.breakEnd ? toMinutes(businessHour.breakEnd) : null;
+  const startTimes = new Set<number>();
+
+  for (const service of services) {
+    for (
+      let startMinutes = openMinutes;
+      startMinutes + service.durationMinutes <= closeMinutes;
+      startMinutes += interval
+    ) {
+      startTimes.add(startMinutes);
+    }
+  }
+
+  const slots: GeneralAgendaSlot[] = [];
+  for (const startMinutes of [...startTimes].sort((a, b) => a - b)) {
+    const start = day.startOf("day").plus({ minutes: startMinutes });
+    const startMs = start.toMillis();
+    let status: SlotStatus;
+    let reason: string | undefined;
+    let appointment: AgendaSlot["appointment"];
+    const availableServiceIds: number[] = [];
+
+    if (startMs < earliest.toMillis()) {
+      status = "past";
+      reason = "Horário indisponível pela antecedência mínima ou por já ter passado.";
+    } else {
+      let booked: (typeof appointments)[number] | undefined;
+      let blockedReason: string | undefined;
+
+      for (const service of services) {
+        const endMinutes = startMinutes + service.durationMinutes;
+        if (endMinutes > closeMinutes) continue;
+
+        const end = start.plus({ minutes: service.durationMinutes });
+        const endMs = end.toMillis();
+
+        if (
+          breakStart !== null &&
+          breakEnd !== null &&
+          overlaps(startMinutes, endMinutes, breakStart, breakEnd)
+        ) {
+          blockedReason = "Pausa da barbearia.";
+          continue;
+        }
+
+        const block = blockedPeriods.find((item) =>
+          overlaps(startMs, endMs, item.startAt.getTime(), item.endAt.getTime()),
+        );
+        if (block) {
+          blockedReason = block.reason || "Bloqueio manual.";
+          continue;
+        }
+
+        const busy = appointments.find((item) =>
+          overlaps(startMs, endMs, item.startAt.getTime(), item.endAt.getTime()),
+        );
+        if (busy) {
+          booked ??= busy;
+          continue;
+        }
+
+        availableServiceIds.push(service.id);
+      }
+
+      if (availableServiceIds.length > 0) {
+        status = "available";
+      } else if (booked) {
+        status = "booked";
+        reason = "Horário reservado.";
+        appointment = {
+          id: booked.id,
+          code: booked.code,
+          status: booked.status,
+          customerName: booked.customer.name,
+          serviceName: booked.service.name,
+          paymentStatus: booked.paymentStatus,
+        };
+      } else {
+        status = "blocked";
+        reason = blockedReason || "Horário indisponível.";
+      }
+    }
+
+    if (input.includeUnavailable !== false || status === "available") {
+      slots.push({
+        time: start.toFormat("HH:mm"),
+        startAt: start.toUTC().toISO()!,
+        endAt: start.plus({ minutes: interval }).toUTC().toISO()!,
+        status,
+        reason,
+        appointment,
+        availableServiceIds: status === "available" ? availableServiceIds : undefined,
+      });
+    }
+  }
+
+  return { ...empty, slots };
+}
+
 async function getSettingsFrom(db: Database) {
   const rows = await db.businessSetting.findMany();
   return Object.fromEntries(rows.map((row) => [row.key, row.value]));

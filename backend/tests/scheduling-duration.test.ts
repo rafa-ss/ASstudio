@@ -2,7 +2,7 @@ import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { DateTime } from "luxon";
 import { prisma } from "../src/lib/prisma";
-import { buildAgenda, createAppointment } from "../src/services/scheduling.service";
+import { buildAgenda, buildGeneralAgenda, createAppointment } from "../src/services/scheduling.service";
 
 // Este teste limpa agendamentos. Exige um banco descartável e uma confirmação explícita.
 const databaseName = (() => {
@@ -155,6 +155,27 @@ test("a agenda respeita a duração real de cada serviço", async (t) => {
     });
     assert.equal((await slotAt(service20.id, "10:30")).status, "booked");
     assert.equal((await slotAt(service20.id, "11:00")).status, "available");
+  });
+
+  await t.test("a visão geral considera todos os serviços sem filtro", async () => {
+    await resetAppointments();
+    await createAppointment({
+      serviceId: service20.id,
+      date,
+      time: "10:30",
+      customerName: "Cliente das 10:30",
+      customerPhone: "5591999999999",
+    });
+
+    const agenda = await buildGeneralAgenda({ date, includeUnavailable: true });
+    const ten = agenda.slots.find((slot) => slot.time === "10:00");
+    const tenThirty = agenda.slots.find((slot) => slot.time === "10:30");
+
+    assert.equal(ten?.status, "available");
+    assert.ok(ten?.availableServiceIds?.includes(service20.id));
+    assert.ok(!ten?.availableServiceIds?.includes(service45.id));
+    assert.equal(tenThirty?.status, "booked");
+    assert.equal(tenThirty?.appointment?.customerName, "Cliente das 10:30");
   });
 
   await resetAppointments();

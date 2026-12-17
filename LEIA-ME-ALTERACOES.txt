@@ -3,12 +3,15 @@ AS STUDIO — ALTERAÇÕES
 CONTEÚDO
 - Página pública:
   * a foto enviada substitui a primeira imagem do site (bloco principal/Hero);
-  * imagem otimizada para 1200x1600 e salva em frontend/public/images/hero-principal.jpg.
+  * imagem otimizada para 1200x1600 em frontend/public/images/hero-principal.jpg.
 - Agenda administrativa:
-  * filtro de serviços com a opção "Todos os serviços";
-  * ao selecionar essa opção, o dia mostra todos os agendamentos, com horário,
-    cliente, serviço e status, independentemente do serviço;
-  * o filtro continua permitindo escolher um serviço específico para ver a grade.
+  * o filtro de serviços foi removido;
+  * a visão Dia mostra uma grade única com os horários de todos os serviços;
+  * os horários aparecem como disponíveis, ocupados, bloqueados ou passados;
+  * a disponibilidade considera as durações de todos os serviços ativos;
+  * ao clicar em um horário disponível, o agendamento já escolhe um serviço
+    que cabe naquele horário;
+  * as visões Semana e Mês continuam mostrando todos os agendamentos.
 - Novo agendamento no admin:
   * permite escolher data, inclusive dias futuros;
   * permite escolher o serviço;
@@ -63,6 +66,7 @@ COMO APLICAR
    git add frontend/src/components/home/Hero.tsx
    git add frontend/src/components/home/ServicesSection.tsx
    git add frontend/src/components/layout/Footer.tsx
+   git add frontend/src/types/domain.ts
    git add frontend/src/pages/BookingPage.tsx
    git add frontend/src/pages/admin/AgendaPage.tsx
    git add frontend/src/pages/admin/ServicesPage.tsx
@@ -73,6 +77,7 @@ COMO APLICAR
    git add frontend/src/pages/admin/CustomersPage.tsx
    git add frontend/src/pages/admin/DashboardPage.tsx
    git add frontend/src/pages/admin/SettingsPage.tsx
+   git add backend/src/controllers/admin-appointments.controller.ts
    git add backend/src/controllers/admin-catalog.controller.ts
    git add backend/src/controllers/admin-customers.controller.ts
    git add backend/src/routes/admin.routes.ts
@@ -81,7 +86,7 @@ COMO APLICAR
    git add backend/tests/scheduling-duration.test.ts
    git add backend/package.json backend/package-lock.json
    git add backend/.env.example
-   git commit -m "Atualiza imagem principal e filtro da agenda"
+   git commit -m "Remove filtro e unifica agenda de servicos"
    git push origin main
 
 TESTE DA AGENDA

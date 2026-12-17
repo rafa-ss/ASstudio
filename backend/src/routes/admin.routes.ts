@@ -101,7 +101,12 @@ adminRoutes.post("/push/test", testPush);
 adminRoutes.get("/dashboard", validate({ query: z.object({ date: dateSchema.optional() }) }), getDashboard);
 adminRoutes.get(
   "/agenda",
-  validate({ query: z.object({ date: dateSchema.optional(), serviceId: z.coerce.number().int().positive() }) }),
+  validate({
+    query: z.object({
+      date: dateSchema.optional(),
+      serviceId: z.union([z.literal("all"), z.coerce.number().int().positive()]).optional(),
+    }),
+  }),
   getAgenda,
 );
 adminRoutes.get(

@@ -3,7 +3,6 @@ import { Ban, CalendarDays, ChevronLeft, ChevronRight, Plus, RefreshCw } from "l
 import { apiGet, apiRequest } from "../../services/api";
 import type { Agenda, Appointment, Service } from "../../types/domain";
 import { AppointmentDetailsModal } from "../../components/admin/AppointmentDetailsModal";
-import { AppointmentBadge } from "../../components/admin/StatusBadge";
 import { Modal } from "../../components/admin/Modal";
 import { Button } from "../../components/ui/Button";
 import { useToast } from "../../components/admin/Toast";
@@ -54,7 +53,6 @@ export function AgendaPage() {
   const [view, setView] = useState<View>("day");
   const [date, setDate] = useState(todayISO());
   const [services, setServices] = useState<Service[]>([]);
-  const [serviceId, setServiceId] = useState<number | "all" | null>(null);
   const [agenda, setAgenda] = useState<Agenda | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
@@ -76,32 +74,27 @@ export function AgendaPage() {
   const { notify } = useToast();
 
   const load = useCallback(async () => {
-    if (!serviceId) return;
     setLoading(true);
     try {
-      if (view === "day" && serviceId !== "all") {
-        const data = await apiGet<Agenda>(`/admin/agenda?date=${date}&serviceId=${serviceId}`);
+      if (view === "day") {
+        const data = await apiGet<Agenda>(`/admin/agenda?date=${date}`);
         setAgenda(data);
       } else {
-        const from = view === "day" ? date : view === "week" ? startOfWeek(date) : monthDays(date)[0];
-        const to = view === "day" ? date : view === "week" ? addDays(startOfWeek(date), 6) : monthDays(date)[41];
+        const from = view === "week" ? startOfWeek(date) : monthDays(date)[0];
+        const to = view === "week" ? addDays(startOfWeek(date), 6) : monthDays(date)[41];
         const data = await apiGet<{ appointments: Appointment[] }>(`/admin/appointments?from=${from}&to=${to}`);
         setAppointments(data.appointments);
-        if (view === "day") setAgenda(null);
       }
     } catch (error) {
       notify(error instanceof Error ? error.message : "Erro ao carregar agenda.", "error");
     } finally {
       setLoading(false);
     }
-  }, [date, serviceId, view, notify]);
+  }, [date, view, notify]);
 
   useEffect(() => {
     apiGet<{ services: Service[] }>("/admin/services")
-      .then((data) => {
-        setServices(data.services);
-        setServiceId((current) => current ?? data.services[0]?.id ?? null);
-      })
+      .then((data) => setServices(data.services))
       .catch((error) => notify(error.message, "error"));
   }, [notify]);
 
@@ -160,9 +153,9 @@ export function AgendaPage() {
     }
   }
 
-  function openBooking(preselectedTime = "") {
+  function openBooking(preselectedTime = "", preferredServiceId?: number) {
     const activeServiceId =
-      services.find((service) => service.id === serviceId && service.active)?.id ??
+      services.find((service) => service.id === preferredServiceId && service.active)?.id ??
       services.find((service) => service.active)?.id ??
       0;
     setBooking({
@@ -196,7 +189,6 @@ export function AgendaPage() {
       notify("Agendamento criado com sucesso.");
       setBookingOpen(false);
       setDate(booking.date);
-      setServiceId(booking.serviceId);
       setView("day");
       setBooking({ date: booking.date, serviceId: booking.serviceId, time: "", name: "", phone: "", notes: "" });
       await load();
@@ -247,7 +239,7 @@ export function AgendaPage() {
         <div>
           <p className="text-[0.62rem] font-semibold uppercase tracking-luxe text-cream">Gestão de horários</p>
           <h1 className="mt-2 font-display text-4xl text-bone">Agenda</h1>
-          <p className="mt-2 text-sm text-mist">Disponibilidade calculada pela duração do serviço, pausas, bloqueios e reservas.</p>
+          <p className="mt-2 text-sm text-mist">Visão geral de todos os serviços, com horários disponíveis, ocupados, bloqueados e passados.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="md" variant="outline" onClick={() => setBlockOpen(true)}>
@@ -282,58 +274,9 @@ export function AgendaPage() {
             <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
           </button>
         </div>
-        {view === "day" && (
-          <label className="flex items-center gap-3 text-xs text-mist">
-            Serviço
-            <select
-              value={serviceId ?? ""}
-              onChange={(event) => setServiceId(event.target.value === "all" ? "all" : Number(event.target.value))}
-              className="h-10 min-w-44 border border-white/15 bg-ink px-3 text-sm text-bone"
-            >
-              <option value="all">Todos os serviços</option>
-              {services.map((service) => (
-                <option key={service.id} value={service.id}>{service.name} · {service.durationMinutes} min</option>
-              ))}
-            </select>
-          </label>
-        )}
       </div>
 
-      {view === "day" && serviceId === "all" && (
-        <div className="border border-white/[0.08] bg-ink-900">
-          <div className="flex items-center justify-between gap-4 border-b border-white/[0.08] px-5 py-4">
-            <div>
-              <p className="text-[0.58rem] uppercase tracking-luxe text-cream">Todos os serviços</p>
-              <h2 className="mt-1 font-display text-2xl text-bone">Agendamentos do dia</h2>
-            </div>
-            <p className="text-xs text-mist">{loading ? "Carregando..." : `${appointments.length} registro(s)`}</p>
-          </div>
-          <div className="divide-y divide-white/[0.06]">
-            {appointments.map((appointment) => (
-              <button
-                key={appointment.id}
-                type="button"
-                onClick={() => setSelectedId(appointment.id)}
-                className="flex w-full flex-col gap-3 px-5 py-4 text-left transition-colors hover:bg-white/[0.025] sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="font-display text-2xl text-bone">
-                    {formatTime(appointment.startAt)} — {formatTime(appointment.endAt)}
-                  </p>
-                  <p className="mt-1 text-sm text-bone">{appointment.customer.name}</p>
-                  <p className="mt-1 text-xs text-mist">{appointment.service.name}</p>
-                </div>
-                <AppointmentBadge status={appointment.status} />
-              </button>
-            ))}
-            {!appointments.length && !loading && (
-              <p className="px-5 py-12 text-center text-sm text-mist">Nenhum agendamento nesta data.</p>
-            )}
-          </div>
-        </div>
-      )}
-
-      {view === "day" && serviceId !== "all" && (
+      {view === "day" && (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[
@@ -353,6 +296,10 @@ export function AgendaPage() {
             <p className="border border-white/[0.08] bg-ink-900 p-10 text-center text-sm text-mist">A barbearia não abre neste dia.</p>
           ) : agenda?.outsideWindow ? (
             <p className="border border-white/[0.08] bg-ink-900 p-10 text-center text-sm text-mist">Esta data está fora do limite de agendamento futuro.</p>
+          ) : agenda?.slots.length === 0 ? (
+            <p className="border border-white/[0.08] bg-ink-900 p-10 text-center text-sm text-mist">
+              Nenhum horário disponível para esta data.
+            </p>
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
               {agenda?.slots.map((slot) => (
@@ -362,7 +309,7 @@ export function AgendaPage() {
                   disabled={slot.status === "blocked" || slot.status === "past"}
                   onClick={() => {
                     if (slot.status === "available") {
-                      openBooking(slot.time);
+                      openBooking(slot.time, slot.availableServiceIds?.[0]);
                     } else if (slot.appointment) {
                       setSelectedId(slot.appointment.id);
                     }

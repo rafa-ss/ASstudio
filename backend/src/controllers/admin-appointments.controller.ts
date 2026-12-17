@@ -4,7 +4,7 @@ import { DateTime } from "luxon";
 import { prisma } from "../lib/prisma";
 import { asyncHandler } from "../lib/async-handler";
 import { badRequest, conflict, notFound } from "../lib/http-error";
-import { buildAgenda, createAppointment, rescheduleAppointment } from "../services/scheduling.service";
+import { buildAgenda, buildGeneralAgenda, createAppointment, rescheduleAppointment } from "../services/scheduling.service";
 import { getSettings } from "../services/settings.service";
 import { completeElapsedAppointments } from "../services/appointment-status.service";
 import { emitAdmin } from "../realtime";
@@ -82,7 +82,16 @@ export const getAgenda = asyncHandler(async (request: Request, response: Respons
   const settings = await getSettings();
   const zone = settings.timezone || "America/Belem";
   const date = localDateOrToday(request.query.date, zone);
-  const serviceId = Number(request.query.serviceId);
+  const serviceParam = request.query.serviceId;
+
+  if (serviceParam === undefined || serviceParam === "all") {
+    const agenda = await buildGeneralAgenda({ date, includeUnavailable: true });
+    response.setHeader("Cache-Control", "no-store");
+    response.json(agenda);
+    return;
+  }
+
+  const serviceId = Number(serviceParam);
   if (!Number.isInteger(serviceId) || serviceId <= 0) throw badRequest("Informe o serviço.");
 
   const agenda = await buildAgenda({ date, serviceId, includeUnavailable: true });

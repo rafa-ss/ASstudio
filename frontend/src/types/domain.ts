@@ -92,6 +92,7 @@ export interface AgendaSlot {
   startAt: string;
   endAt: string;
   status: "available" | "booked" | "blocked" | "past";
+  availableServiceIds?: number[];
   reason?: string;
   appointment?: {
     id: number;
