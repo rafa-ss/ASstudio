@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 import { cn } from "../../lib/cn";
 
 type Variant = "primary" | "outline" | "ghost";
-type Size = "sm" | "md" | "lg";
+type Size = "md" | "lg";
 
 const variants: Record<Variant, string> = {
   primary:
@@ -15,9 +15,8 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: "px-3 py-2 text-[0.6rem]",
-  md: "px-6 py-3 text-[0.72rem]",
-  lg: "px-8 py-4 text-[0.76rem]",
+  md: "px-5 py-2.5 text-[0.68rem] sm:px-6 sm:py-3 sm:text-[0.72rem]",
+  lg: "px-6 py-3 text-[0.72rem] sm:px-8 sm:py-4 sm:text-[0.76rem]",
 };
 
 const base =

@@ -11,7 +11,7 @@ export function Hero() {
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_30%,rgba(212,190,162,0.10),transparent_55%)]" />
       <div className="noise pointer-events-none absolute inset-0 -z-10" />
 
-      <Container className="grid items-center gap-14 pb-16 pt-32 sm:pt-40 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-20 lg:pt-44">
+      <Container className="grid items-center gap-8 pb-10 pt-24 sm:gap-14 sm:pb-16 sm:pt-40 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:pb-20 lg:pt-44">
         <div className="max-w-2xl">
           <div className="animate-rise flex items-center gap-4" style={{ animationDelay: "0.1s" }}>
             <span className="h-px w-12 bg-cream" />
@@ -21,7 +21,7 @@ export function Hero() {
           </div>
 
           <h1
-            className="animate-rise mt-7 font-display text-[3.4rem] font-medium leading-[0.98] tracking-tight text-bone sm:text-7xl lg:text-[5.2rem] xl:text-[6rem]"
+            className="animate-rise mt-5 font-display text-[2.65rem] font-medium leading-[0.98] tracking-tight text-bone sm:mt-7 sm:text-7xl lg:text-[5.2rem] xl:text-[6rem]"
             style={{ animationDelay: "0.22s" }}
           >
             Seu estilo.
@@ -30,14 +30,14 @@ export function Hero() {
           </h1>
 
           <p
-            className="animate-rise mt-7 max-w-xl text-base leading-relaxed text-bone/75 sm:text-lg"
+            className="animate-rise mt-4 max-w-xl text-sm leading-relaxed text-bone/75 sm:mt-7 sm:text-lg"
             style={{ animationDelay: "0.36s" }}
           >
             Precisão no corte, cuidado em cada detalhe e um atendimento que respeita o seu tempo. Na AS Studio,
             você não é apenas mais um horário na agenda.
           </p>
 
-          <div className="animate-rise mt-10 flex flex-col gap-4 sm:flex-row sm:items-center" style={{ animationDelay: "0.5s" }}>
+          <div className="animate-rise mt-6 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center sm:gap-4" style={{ animationDelay: "0.5s" }}>
             <ButtonLink to="/agendamento" size="lg" withArrow>
               Agendar horário
             </ButtonLink>
@@ -47,9 +47,9 @@ export function Hero() {
           </div>
         </div>
 
-        <div className="animate-fade relative mx-auto w-full max-w-[26rem] lg:mx-0 lg:max-w-none lg:justify-self-end" style={{ animationDelay: "0.3s" }}>
+        <div className="animate-fade relative mx-auto w-full max-w-[18rem] sm:max-w-[26rem] lg:mx-0 lg:max-w-none lg:justify-self-end" style={{ animationDelay: "0.3s" }}>
           <div className="absolute -inset-4 border border-cream/15" />
-          <div className="relative aspect-[4/5] overflow-hidden border border-cream/30 bg-ink-800 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.85)]">
+          <div className="relative aspect-[4/3] overflow-hidden border border-cream/30 bg-ink-800 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.85)] sm:aspect-[4/5]">
             <img
               src="/images/hero-principal.jpg"
               alt="Imagem principal da AS Studio Barbearia"
@@ -62,9 +62,6 @@ export function Hero() {
             </span>
             <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
               <span className="text-[0.58rem] font-semibold uppercase tracking-luxe text-cream-light">A nossa essência</span>
-              <p className="mt-3 max-w-xs font-display text-2xl italic leading-snug text-bone sm:text-3xl">
-                O cuidado que você vê. O padrão que você sente.
-              </p>
             </div>
           </div>
           <div className="absolute -left-4 -top-4 h-20 w-20 border-l border-t border-cream/60" />
@@ -75,16 +72,16 @@ export function Hero() {
         </div>
       </Container>
 
-      <Container className="animate-fade pb-12" style={{ animationDelay: "0.7s" }}>
-        <div className="grid gap-px border-t border-white/10 pt-8 sm:grid-cols-3">
+      <Container className="animate-fade pb-8 sm:pb-12" style={{ animationDelay: "0.7s" }}>
+        <div className="grid gap-px border-t border-white/10 pt-5 sm:grid-cols-3 sm:pt-8">
           {differentials.map((item, index) => {
             const Icon = icons[index];
             return (
-              <div key={item.title} className="flex items-start gap-4 py-4 sm:pr-8">
-                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-cream" strokeWidth={1.5} />
+              <div key={item.title} className="flex items-start gap-3 py-2.5 sm:gap-4 sm:py-4 sm:pr-8">
+                <Icon className="mt-0.5 h-4 w-4 shrink-0 text-cream sm:h-5 sm:w-5" strokeWidth={1.5} />
                 <div>
-                  <h2 className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-bone">{item.title}</h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-mist">{item.description}</p>
+                  <h2 className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-bone sm:text-[0.72rem]">{item.title}</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-mist sm:mt-1.5 sm:text-sm">{item.description}</p>
                 </div>
               </div>
             );

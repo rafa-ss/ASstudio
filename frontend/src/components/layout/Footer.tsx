@@ -18,10 +18,10 @@ export function Footer() {
 
   return (
     <footer className="relative border-t border-white/[0.06] bg-ink-950">
-      <Container className="grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="max-w-sm">
+      <Container className="grid grid-cols-2 gap-8 py-10 sm:py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="col-span-2 max-w-sm lg:col-span-1">
           <Logo />
-          <p className="mt-6 text-sm leading-relaxed text-mist">
+          <p className="mt-4 text-sm leading-relaxed text-mist sm:mt-6">
             Corte, barba e acabamento com atenção total em cada detalhe. Uma experiência feita para quem valoriza
             presença, cuidado e pontualidade.
           </p>
@@ -41,7 +41,7 @@ export function Footer() {
 
         <div>
           <h3 className="text-[0.65rem] font-semibold uppercase tracking-luxe text-cream">Navegação</h3>
-          <ul className="mt-6 space-y-3">
+          <ul className="mt-4 space-y-2 sm:mt-6 sm:space-y-3">
             {navigation.map((item) => (
               <li key={item.href}>
                 <a href={item.href} className="text-sm text-mist transition-colors hover:text-bone">
@@ -70,7 +70,7 @@ export function Footer() {
               href={instagramUrl}
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-2 text-sm text-mist transition-colors hover:text-cream-light"
+              className="mt-4 inline-flex items-center gap-2 text-sm text-mist transition-colors hover:text-cream-light sm:mt-6"
             >
               <AtSign className="h-4 w-4" /> Instagram <ArrowUpRight className="h-3.5 w-3.5" />
             </a>

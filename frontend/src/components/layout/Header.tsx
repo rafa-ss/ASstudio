@@ -42,7 +42,7 @@ export function Header() {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500 ease-silk",
-        solid ? "border-b border-white/[0.06] bg-ink/95 py-3 backdrop-blur-xl" : "bg-transparent py-5",
+        solid ? "border-b border-white/[0.06] bg-ink/95 py-2 backdrop-blur-xl sm:py-3" : "bg-transparent py-3 sm:py-5",
       )}
     >
       <Container className="flex items-center justify-between">

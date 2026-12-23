@@ -93,9 +93,9 @@ export function GallerySection() {
   if (remoteItems === null || remoteItems.length === 0) return null;
 
   return (
-    <section id="galeria" className="bg-ink py-24 sm:py-32">
+    <section id="galeria" className="bg-ink py-12 sm:py-24 lg:py-32">
       <Container>
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-5 sm:gap-10 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             eyebrow="Galeria"
             title="Trabalho que fala por si."
@@ -112,7 +112,7 @@ export function GallerySection() {
                   setLightboxIndex(null);
                 }}
                 className={cn(
-                  "border px-5 py-2.5 text-[0.64rem] font-semibold uppercase tracking-luxe transition-all duration-300",
+                  "border px-3 py-2 text-[0.58rem] font-semibold uppercase tracking-luxe transition-all duration-300 sm:px-5 sm:py-2.5 sm:text-[0.64rem]",
                   filter === item.id
                     ? "border-cream bg-cream text-onAccent"
                     : "border-white/15 text-mist hover:border-cream/50 hover:text-bone",
@@ -146,10 +146,10 @@ export function GallerySection() {
                 )}
               />
               <span className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 sm:p-5">
+              <span className="absolute inset-x-0 bottom-0 flex items-end justify-between p-2.5 sm:p-5">
                 <span>
-                  <span className="block text-[0.56rem] uppercase tracking-luxe text-cream">{item.category}</span>
-                  <span className="mt-1 block font-display text-lg text-bone sm:text-xl">{item.title}</span>
+                  <span className="block text-[0.5rem] uppercase tracking-luxe text-cream sm:text-[0.56rem]">{item.category}</span>
+                  <span className="mt-0.5 block font-display text-base text-bone sm:mt-1 sm:text-xl">{item.title}</span>
                 </span>
                 <Expand className="h-4 w-4 text-cream-light opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
               </span>

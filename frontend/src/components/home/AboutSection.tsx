@@ -10,16 +10,16 @@ const values = [
 
 export function AboutSection() {
   return (
-    <section id="sobre" className="relative overflow-hidden bg-ink-950 py-24 sm:py-32">
+    <section id="sobre" className="relative hidden overflow-hidden bg-ink-950 py-12 sm:block sm:py-24 lg:py-32">
       <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-cream/[0.04] blur-3xl" />
-      <Container className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
+      <Container className="grid items-center gap-8 lg:grid-cols-2 lg:gap-20">
         <div className="relative order-2 lg:order-1">
           <div className="relative overflow-hidden border border-white/[0.08]">
             <img
               src="/images/galeria-ambiente.jpg"
               alt="Detalhes do ambiente AS Studio"
               loading="lazy"
-              className="aspect-[4/5] w-full object-cover transition-transform duration-[1.4s] ease-silk hover:scale-105"
+              className="aspect-[4/3] w-full object-cover transition-transform duration-[1.4s] ease-silk hover:scale-105 sm:aspect-[4/5]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent" />
           </div>
