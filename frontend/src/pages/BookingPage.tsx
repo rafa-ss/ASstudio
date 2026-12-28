@@ -156,19 +156,54 @@ export function BookingPage() {
 
         {step === 1 && (
           <div className="mt-8">
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-              {services.map((item) => (
-                <button key={item.id} type="button" onClick={() => setServiceId(item.id)} className={`border p-6 text-left transition-all ${serviceId === item.id ? "border-cream bg-cream/[0.08]" : "border-white/[0.08] bg-ink-900 hover:border-cream/40"}`}>
-                  <Scissors className="h-5 w-5 text-cream" strokeWidth={1.5} />
-                  <h2 className="mt-4 font-display text-3xl text-bone">{item.name}</h2>
-                  <p className="mt-3 min-h-16 text-sm leading-relaxed text-mist">{item.description}</p>
-                  <div className="mt-5 flex items-end justify-between border-t border-white/[0.07] pt-4">
-                    <span className="text-xs text-mist"><Clock3 className="mr-1 inline h-3.5 w-3.5" />{item.durationMinutes} min</span>
-                    <span className="font-display text-2xl text-cream-light">{formatMoney(item.priceCents)}</span>
-                  </div>
-                  {serviceId === item.id && <p className="mt-4 flex items-center gap-2 text-[0.6rem] uppercase tracking-luxe text-cream-light"><Check className="h-3.5 w-3.5" /> Selecionado</p>}
-                </button>
-              ))}
+            <div className="mt-5 grid gap-2 md:grid-cols-2 md:gap-6 xl:grid-cols-4">
+              {services.map((item) => {
+                const selected = serviceId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setServiceId(item.id)}
+                    className={`group relative flex min-h-16 flex-row overflow-hidden border text-left transition-all sm:min-h-0 sm:flex-col ${
+                      selected
+                        ? "border-cream bg-cream/[0.08]"
+                        : "border-white/[0.08] bg-ink-800 hover:border-cream/40"
+                    }`}
+                  >
+                    <div className="relative w-[35%] shrink-0 self-stretch overflow-hidden sm:aspect-[4/3] sm:w-full">
+                      {item.imageUrl ? (
+                        <img src={item.imageUrl} alt={item.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.2s] ease-silk group-hover:scale-105" />
+                      ) : (
+                        <div className="grid h-full min-h-16 place-items-center bg-ink-700">
+                          <Scissors className="h-7 w-7 text-cream/40 sm:h-10 sm:w-10" strokeWidth={1.25} />
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-ink-800 via-ink/20 to-transparent" />
+                      <span className="absolute bottom-5 right-5 hidden h-11 w-11 place-items-center border border-cream/40 bg-ink/70 text-cream-light backdrop-blur-sm sm:grid">
+                        <Scissors className="h-5 w-5" strokeWidth={1.5} />
+                      </span>
+                    </div>
+
+                    <div className="flex min-w-0 flex-1 flex-col justify-center p-2.5 sm:p-6">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2 className="font-display text-base leading-tight text-bone sm:text-3xl">{item.name}</h2>
+                        <p className="shrink-0 font-display text-sm text-cream-light sm:hidden">{formatMoney(item.priceCents)}</p>
+                      </div>
+                      <p className="mt-0.5 flex items-center gap-1 text-[0.48rem] uppercase tracking-[0.18em] text-mist sm:mt-2 sm:text-[0.6rem] sm:tracking-luxe">
+                        {item.durationMinutes} minutos
+                        {selected && <Check className="h-3 w-3 text-cream-light sm:hidden" />}
+                      </p>
+                      <p className="hidden flex-1 text-sm leading-relaxed text-mist sm:mt-3 sm:block">{item.description}</p>
+                      <div className="mt-5 hidden items-end justify-between border-t border-white/[0.07] pt-4 sm:flex">
+                        <span className="text-xs text-mist"><Clock3 className="mr-1 inline h-3.5 w-3.5" />{item.durationMinutes} min</span>
+                        <span className="font-display text-2xl text-cream-light">{formatMoney(item.priceCents)}</span>
+                      </div>
+                      {selected && <p className="mt-4 hidden items-center gap-2 text-[0.6rem] uppercase tracking-luxe text-cream-light sm:flex"><Check className="h-3.5 w-3.5" /> Selecionado</p>}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
             <div className="mt-8 flex justify-end">
               <Button size="lg" disabled={!serviceId} onClick={() => setStep(2)}>

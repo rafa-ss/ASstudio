@@ -1,5 +1,5 @@
 AS STUDIO — ARQUIVOS ALTERADOS
-Gerado em 23/12/2026
+Atualizado em 28/12/2026
 
 CONTEÚDO
 - 33 arquivos modificados do frontend, backend e seed.
@@ -12,10 +12,9 @@ NÃO INCLUÍDOS
 - node_modules, dist, .env, banco local, logs, uploads e scripts temporários.
 
 COMO ENVIAR AO GIT — OPÇÃO 1: COPIAR OS ARQUIVOS
-1. Feche o VS Code ou confirme que ele não está bloqueando os arquivos.
-2. Extraia o conteúdo deste ZIP na raiz do seu repositório, mantendo as pastas
+1. Extraia o conteúdo deste ZIP na raiz do repositório, mantendo as pastas
    e substituindo os arquivos existentes.
-3. No terminal, dentro do repositório:
+2. No terminal, dentro do repositório:
      git status
      git add backend frontend database
      git status
@@ -27,7 +26,6 @@ COMO ENVIAR AO GIT — OPÇÃO 2: USAR O PATCH
 2. No terminal:
      git apply --check alteracoes-as-studio.patch
      git apply alteracoes-as-studio.patch
-     git status
      git add backend frontend database
      git commit -m "Atualiza agenda, uploads e layout mobile"
      git push origin main
